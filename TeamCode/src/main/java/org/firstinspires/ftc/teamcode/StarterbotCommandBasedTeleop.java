@@ -11,9 +11,11 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import org.firstinspires.ftc.teamcode.commands.AlignToTargetCommand;
 import org.firstinspires.ftc.teamcode.commands.AutoShootCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
+import org.firstinspires.ftc.teamcode.commands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
@@ -25,6 +27,8 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private IntakeSubsystem intake;
     private FlywheelSubsystem flywheel;
     private GateSubsystem gate;
+
+    private FlowerIntakeSubsystem flowerIntake;
 
     private GamepadEx driverGamepad;
     private GamepadEx mechGamepad;
@@ -62,6 +66,14 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
             flywheel = null;
             gate = null;
         }
+
+        try{
+            flowerIntake = new FlowerIntakeSubsystem(hardwareMap);
+            register(flowerIntake);
+        } catch (Exception e) {
+
+        }
+
 
         driverGamepad = new GamepadEx(gamepad1);
         mechGamepad = new GamepadEx(gamepad2);
@@ -109,6 +121,9 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whileActiveOnce(new AutoShootCommand(drive, flywheel, gate));
+
+        driverGamepad.getGamepadButton(GamepadKeys.Button.CIRCLE)
+                .whenHeld(new FlowerIntakeCommand(flowerIntake));
 
         if (flywheel != null) {
             GamepadButton rightBumper = mechGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);

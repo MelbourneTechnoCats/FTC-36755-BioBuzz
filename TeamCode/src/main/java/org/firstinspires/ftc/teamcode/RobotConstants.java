@@ -15,6 +15,10 @@ public class RobotConstants {
     public static final String LAUNCHER_MOTOR_NAME = "launcher";
     public static final String GATE_SERVO_NAME = "windmillServo";
 
+    public static final String RIGHT_FLOWER_SERVO_NAME = "right_flower_servo";
+
+    public static final String LEFT_FLOWER_SERVO_NAME = "left_flower_servo";
+
     public static final double PINPOINT_X_OFFSET = -0.4748644791250154;
     public static final double PINPOINT_Y_OFFSET = -4.549142131655235;
     public static final DistanceUnit PINPOINT_OFFSET_UNIT = DistanceUnit.INCH;
