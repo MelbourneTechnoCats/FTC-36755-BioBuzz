@@ -4,8 +4,8 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 public class ShooterTargeting {
     public static final InterpLUT VELOCITY_LUT = new InterpLUT() {{
-        add(0.1, 4000);
-        add(0.2, 4500);
+        add(50, 500);
+        add(100, 1000);
         // TODO fill in the rest of the table
         createLUT();
     }};

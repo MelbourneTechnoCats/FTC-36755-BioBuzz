@@ -11,15 +11,15 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.commands.ShootCommand;
+import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 
 @Autonomous
 public class Shoot2CyclesAndParkAutoPose6012Shoot90 extends CommandOpMode {
     private Follower follower;
-    private ShooterSubsystem shooter;
+    private FlywheelSubsystem shooter;
     private IntakeSubsystem intake;
 
     private Pose startingPose = new Pose(
@@ -71,7 +71,7 @@ public class Shoot2CyclesAndParkAutoPose6012Shoot90 extends CommandOpMode {
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(startingPose);
 
-        shooter = new ShooterSubsystem(hardwareMap, RobotConstants.LAUNCHER_MOTOR_NAME, RobotConstants.WINDMILL_SERVO_NAME);
+        shooter = new FlywheelSubsystem(hardwareMap);
         register(shooter);
 
         intake = new IntakeSubsystem(hardwareMap);
@@ -84,13 +84,13 @@ public class Shoot2CyclesAndParkAutoPose6012Shoot90 extends CommandOpMode {
 
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, shootPath, true),
-                new ShootCommand(shooter, SHOOT_SPEED).withTimeout(SHOOT_TIME),
+                new FlywheelCommand(shooter, SHOOT_SPEED).withTimeout(SHOOT_TIME),
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, intakePath,true),
                         new IntakeCommand(intake,INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
                 new FollowPathCommand(follower,shootPath2,true),
-                new ShootCommand(shooter,SHOOT_SPEED).withTimeout(SHOOT_TIME),
+                new FlywheelCommand(shooter,SHOOT_SPEED).withTimeout(SHOOT_TIME),
                 new FollowPathCommand(follower, parkPath, false)
         ));
     }

@@ -9,19 +9,22 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 
 import org.firstinspires.ftc.teamcode.commands.AlignToTargetCommand;
+import org.firstinspires.ftc.teamcode.commands.AutoShootCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.commands.ShootCommand;
+import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.utilities.ShooterTargeting;
 
 @TeleOp(name = "Command-Based Teleop", group = "StarterBot")
 public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private DriveSubsystem drive;
     private IntakeSubsystem intake;
-    private ShooterSubsystem shooter;
+    private FlywheelSubsystem flywheel;
+    private GateSubsystem gate;
 
     private GamepadEx driverGamepad;
     private GamepadEx mechGamepad;
@@ -50,13 +53,14 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         }
 
         try {
-            shooter = new ShooterSubsystem(
-                    hardwareMap,
-                    RobotConstants.LAUNCHER_MOTOR_NAME, RobotConstants.WINDMILL_SERVO_NAME
-            );
-            register(shooter);
-        } catch (Exception e) {
+            flywheel = new FlywheelSubsystem(hardwareMap);
+            register(flywheel);
 
+            gate = new GateSubsystem(hardwareMap);
+            register(gate);
+        } catch (Exception e) {
+            flywheel = null;
+            gate = null;
         }
 
         driverGamepad = new GamepadEx(gamepad1);
@@ -83,7 +87,7 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
                                 driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
                                 - driverGamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
                         );
-                        if (shooter != null && shooter.isTargetVelocityReached())
+                        if (flywheel != null && flywheel.isTargetVelocityReached())
                             power += 0.5;
                         return power;
                     }
@@ -104,29 +108,29 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
                 ));
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whileActiveOnce(new AlignToTargetCommand(drive));
+                .whileActiveOnce(new AutoShootCommand(drive, flywheel, gate));
 
-        if (shooter != null) {
+        if (flywheel != null) {
             GamepadButton rightBumper = mechGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
             GamepadButton leftBumper = mechGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER);
 
             rightBumper
                     .and(leftBumper.negate())
-                    .whileActiveContinuous(new ShootCommand(shooter, () -> shootSpeedClose));
+                    .whileActiveContinuous(new FlywheelCommand(flywheel, () -> shootSpeedClose));
 
 
             leftBumper
                     .and(rightBumper.negate())
-                    .whileActiveContinuous(new ShootCommand(shooter, () -> shootSpeedFar));
+                    .whileActiveContinuous(new FlywheelCommand(flywheel, () -> shootSpeedFar));
 
             leftBumper
                     .and(rightBumper)
-                    .whileActiveContinuous(new ShootCommand(shooter, ShooterTargeting.calculateVelocity(drive.getTargetDistance())));
+                    .whileActiveContinuous(new FlywheelCommand(flywheel, ShooterTargeting.calculateVelocity(drive.getTargetDistance())));
 
             mechGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                     .whenPressed(() -> {
                         double newSpeed = shootSpeedClose + SHOOTER_CHANGE_STEP;
-                        if (newSpeed <= ShooterSubsystem.MAX_TICKS_PER_SECOND) {
+                        if (newSpeed <= FlywheelSubsystem.MAX_TICKS_PER_SECOND) {
                             shootSpeedClose = newSpeed;
                         }
                     });
@@ -141,7 +145,7 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
             mechGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                     .whenPressed(() -> {
                         double newSpeed = shootSpeedFar + SHOOTER_CHANGE_STEP;
-                        if (newSpeed <= ShooterSubsystem.MAX_TICKS_PER_SECOND) {
+                        if (newSpeed <= FlywheelSubsystem.MAX_TICKS_PER_SECOND) {
                             shootSpeedFar = newSpeed;
                         }
                     });

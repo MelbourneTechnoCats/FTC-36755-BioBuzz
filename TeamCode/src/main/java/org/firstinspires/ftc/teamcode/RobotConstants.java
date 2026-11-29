@@ -13,7 +13,7 @@ public class RobotConstants {
     public static final String LEFT_INTAKE_SERVO_NAME = "left_intake_servo";
     public static final String RIGHT_INTAKE_SERVO_NAME = "right_intake_servo";
     public static final String LAUNCHER_MOTOR_NAME = "launcher";
-    public static final String WINDMILL_SERVO_NAME = "windmillServo";
+    public static final String GATE_SERVO_NAME = "windmillServo";
 
     public static final double PINPOINT_X_OFFSET = -0.4748644791250154;
     public static final double PINPOINT_Y_OFFSET = -4.549142131655235;

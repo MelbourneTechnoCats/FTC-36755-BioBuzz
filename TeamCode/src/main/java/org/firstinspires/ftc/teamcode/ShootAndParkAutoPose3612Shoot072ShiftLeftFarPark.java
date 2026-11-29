@@ -9,14 +9,14 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.commands.ShootCommand;
+import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 
 @Autonomous()
 public class ShootAndParkAutoPose3612Shoot072ShiftLeftFarPark extends CommandOpMode {
     private Follower follower;
-    private ShooterSubsystem shooter;
+    private FlywheelSubsystem shooter;
 
     private Pose startingPose = new Pose(
             36, 12, Math.toRadians(90)
@@ -47,7 +47,7 @@ public class ShootAndParkAutoPose3612Shoot072ShiftLeftFarPark extends CommandOpM
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(startingPose);
 
-        shooter = new ShooterSubsystem(hardwareMap, RobotConstants.LAUNCHER_MOTOR_NAME, RobotConstants.WINDMILL_SERVO_NAME);
+        shooter = new FlywheelSubsystem(hardwareMap);
         register(shooter);
 
         shootPath = Paths.line(startingPose, shootPose).linear(startingPose, shootPose);
@@ -55,7 +55,7 @@ public class ShootAndParkAutoPose3612Shoot072ShiftLeftFarPark extends CommandOpM
 
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, shootPath, true),
-                new ShootCommand(shooter, SHOOT_SPEED).withTimeout(SHOOT_TIME),
+                new FlywheelCommand(shooter, SHOOT_SPEED).withTimeout(SHOOT_TIME),
                 new FollowPathCommand(follower, parkPath, false)
         ));
     }

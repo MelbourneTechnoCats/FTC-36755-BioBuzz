@@ -6,17 +6,15 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 
 @Autonomous()
 public class ParkAutoPose12144 extends CommandOpMode {
     private Follower follower;
-    private ShooterSubsystem shooter;
+    private FlywheelSubsystem shooter;
 
     private Pose startingPose = new Pose(
             12, 144, Math.toRadians(270)

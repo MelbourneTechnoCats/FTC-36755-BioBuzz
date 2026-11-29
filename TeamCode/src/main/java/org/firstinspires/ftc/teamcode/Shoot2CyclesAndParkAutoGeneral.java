@@ -15,12 +15,14 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.commands.FeedCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.commands.ShootCommand;
+import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 
 import java.util.List;
 
@@ -30,8 +32,9 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
     private GamepadEx driverGamepad;
 
     private Follower follower;
-    private ShooterSubsystem shooter;
+    private FlywheelSubsystem flywheel;
     private IntakeSubsystem intake;
+    private GateSubsystem gate;
 
     private LimelightSubsystem limelight;
 
@@ -105,11 +108,15 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
         follower.setPose(startingPose);
         RobotState.updateRobotPose(startingPose); // initialise robot pose to starting pose from auto - in case we do not proceed with starting
 
-        try{
-            shooter = new ShooterSubsystem(hardwareMap, RobotConstants.LAUNCHER_MOTOR_NAME, RobotConstants.WINDMILL_SERVO_NAME);
-            register(shooter);
-        } catch (Exception e) {
+        try {
+            flywheel = new FlywheelSubsystem(hardwareMap);
+            register(flywheel);
 
+            gate = new GateSubsystem(hardwareMap);
+            register(gate);
+        } catch (Exception e) {
+            flywheel = null;
+            gate = null;
         }
 
 
@@ -142,7 +149,7 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
         // TODO: things to run after initialize(), while the robot is still in Init (think auto config)
         // NOTE: if we're doing auto config here then we'll have to store it in a class member to pass it to preRun()
 
-        telemetry.addData("Shooter is present", shooter != null);
+        telemetry.addData("Shooter is present", flywheel != null);
         telemetry.addData("Intake is present", intake != null);
         telemetry.addData("Limelight is present", limelight != null);
 
@@ -172,6 +179,13 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
             return limelight.isTagVisible(ids);
     }
 
+    private Command getShootCommand() {
+        return new ParallelCommandGroup(
+                new FlywheelCommand(flywheel, RobotConstants.SHOOT_SPEED_CLOSE),
+                new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new FeedCommand(gate))
+        ).withTimeout(SHOOT_TIME);
+    }
+
     @Override
     public void preRun() {
         // NOTE: this is run the moment Play is pressed
@@ -195,7 +209,7 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
 
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, shootPath, true),
-                new ShootCommand(shooter, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(SHOOT_TIME),
+                getShootCommand(),
                 gardenIntakeCommand,
                 new FollowPathCommand(follower,gardenToScanPath),
                 new WaitUntilCommand(
@@ -204,12 +218,12 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
                 new ConditionalCommand(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, shootPathTip),
-                                new ShootCommand(shooter, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(SHOOT_TIME),
+                                getShootCommand(),
                                 new FollowPathCommand(follower, parkPathTip)
 
                         ),
                         new SequentialCommandGroup(
-                                new ShootCommand(shooter, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(SHOOT_TIME),
+                                getShootCommand(),
                                 new FollowPathCommand(follower, parkPathNoTip)
                         ),() -> !isTagVisible(startTagIds)
                 )
