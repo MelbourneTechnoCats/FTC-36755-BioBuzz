@@ -120,10 +120,9 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
                 ));
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whileActiveOnce(new AutoShootCommand(drive, flywheel, gate));
-
-        driverGamepad.getGamepadButton(GamepadKeys.Button.CIRCLE)
-                .whenHeld(new FlowerIntakeCommand(flowerIntake));
+                .whenPressed(new FlowerIntakeCommand(flowerIntake, false));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+                .whenPressed(new FlowerIntakeCommand(flowerIntake, true));
 
         if (flywheel != null) {
             GamepadButton rightBumper = mechGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
