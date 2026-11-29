@@ -16,15 +16,18 @@ public class DriveCommand extends CommandBase {
     private final DoubleSupplier rotateSupplier;
 
     private final BooleanSupplier modeSupplier;
+    private final BooleanSupplier holdSupplier;
 
     public DriveCommand(
             DriveSubsystem drive,
             BooleanSupplier modeSupplier,
+            BooleanSupplier holdSupplier,
             DoubleSupplier forwardSupplier,
             DoubleSupplier strafeSupplier,
             DoubleSupplier rotateSupplier
     ) {
         this.modeSupplier = modeSupplier;
+        this.holdSupplier = holdSupplier;
         this.forwardSupplier = forwardSupplier;
         this.strafeSupplier = strafeSupplier;
         this.rotateSupplier = rotateSupplier;
@@ -35,12 +38,12 @@ public class DriveCommand extends CommandBase {
 
     public DriveCommand(
             DriveSubsystem drive,
-            boolean isFieldCentric,
+            boolean isFieldCentric, boolean hold,
             DoubleSupplier forwardSupplier,
             DoubleSupplier strafeSupplier,
             DoubleSupplier rotateSupplier
     ) {
-        this(drive, () -> isFieldCentric, forwardSupplier, strafeSupplier, rotateSupplier);
+        this(drive, () -> isFieldCentric, () -> hold, forwardSupplier, strafeSupplier, rotateSupplier);
     }
 
     @Override
@@ -53,11 +56,12 @@ public class DriveCommand extends CommandBase {
         double forward = forwardSupplier.getAsDouble();
         double strafe = strafeSupplier.getAsDouble();
         double rotate = rotateSupplier.getAsDouble();
+        boolean hold = holdSupplier.getAsBoolean();
 
         if (modeSupplier.getAsBoolean())
-            drive.driveFieldCentric(forward, strafe, rotate);
+            drive.driveFieldCentric(forward, strafe, rotate, hold);
         else
-            drive.driveRobotCentric(forward, strafe, rotate);
+            drive.driveRobotCentric(forward, strafe, rotate, hold);
     }
 
     @Override

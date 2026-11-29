@@ -60,7 +60,13 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         mechGamepad = new GamepadEx(gamepad2);
 
         drive.setDefaultCommand(new DriveCommand(
-                drive, () -> isFieldCentric,
+                drive,
+                () -> isFieldCentric,
+                () -> {
+                    boolean hold = !suppressHold;
+                    suppressHold = false;
+                    return hold;
+                },
                 () -> driverGamepad.getLeftY(),
                 () -> driverGamepad.getLeftX(),
                 () -> driverGamepad.getRightX()
@@ -87,7 +93,10 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
                 });
         driverGamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new InstantCommand(
-                        () -> { drive.resetHeading(); },
+                        () -> {
+                            drive.resetHeading();
+                            suppressHold = true;
+                        },
                         drive
                 ));
 
