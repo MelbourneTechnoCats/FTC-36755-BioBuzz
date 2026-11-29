@@ -1,97 +1,74 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.RobotConstants.PINPOINT_X_OFFSET;
-import static org.firstinspires.ftc.teamcode.RobotConstants.PINPOINT_Y_OFFSET;
-
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.drivebase.MecanumDrive;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.geometry.Vector2d;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class DriveSubsystem extends SubsystemBase {
-    private final Motor leftFrontDrive;
-    private final Motor leftBackDrive;
-    private final Motor rightFrontDrive;
-    private final Motor rightBackDrive;
-
-    private final GoBildaPinpointDriver pinpoint;
-
-    private final MecanumDrive drive;
-
-    private final GoBildaPinpointDriver.EncoderDirection PINPOINT_X_DIRECTION
-            = GoBildaPinpointDriver.EncoderDirection.FORWARD;
-    private final GoBildaPinpointDriver.EncoderDirection PINPOINT_Y_DIRECTION
-            = GoBildaPinpointDriver.EncoderDirection.REVERSED;
+    private final Follower follower;
 
     public DriveSubsystem(
-            final HardwareMap hardwareMap,
-            final String leftFrontName, final String leftBackName,
-            final String rightFrontName, final String rightBackName,
-            final String pinpointName
+            final HardwareMap hardwareMap
     ) {
-        leftFrontDrive = new Motor(hardwareMap, leftFrontName, Motor.GoBILDA.RPM_312);
-        leftBackDrive = new Motor(hardwareMap, leftBackName, Motor.GoBILDA.RPM_312);
-        rightFrontDrive = new Motor(hardwareMap, rightFrontName, Motor.GoBILDA.RPM_312);
-        rightBackDrive = new Motor(hardwareMap, rightBackName, Motor.GoBILDA.RPM_312);
+        follower = Constants.createFollower(hardwareMap);
+    }
 
-        leftFrontDrive.setInverted(true);
-        rightFrontDrive.setInverted(false);
-        leftBackDrive.setInverted(true);
-        rightBackDrive.setInverted(false);
-
-        leftFrontDrive.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        leftBackDrive.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        rightFrontDrive.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        rightBackDrive.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-
-        drive = new MecanumDrive(false, leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive);
-
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, pinpointName);
-        pinpoint.setOffsets(PINPOINT_X_OFFSET, PINPOINT_Y_OFFSET, DistanceUnit.MM);
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        pinpoint.setEncoderDirections(PINPOINT_X_DIRECTION, PINPOINT_Y_DIRECTION);
-        pinpoint.resetPosAndIMU();
+    public void driveRobotCentric(double forward, double strafe, double rotate, boolean hold) {
+        if (hold) {
+            ManualDrive.driveOrHold(
+                    follower,
+                    forward, strafe, -rotate
+            );
+        } else {
+            follower.manual(forward, strafe, -rotate);
+        }
     }
 
     public void driveRobotCentric(double forward, double strafe, double rotate) {
-        drive.driveRobotCentric(strafe, forward, rotate);
+        driveRobotCentric(forward, strafe, rotate, true); // default to hold
     }
 
     public void setPose(Pose2d pose) {
-        pinpoint.setPosition(new Pose2D(
-                DistanceUnit.INCH, pose.getX(), pose.getY(),
-                AngleUnit.RADIANS, pose.getHeading()
-        ));
+        follower.setPose(new Pose(pose.getX(), pose.getY(), pose.getHeading()));
     }
 
     public Pose2d getPose() {
-        pinpoint.update();
-        Pose2D pose = pinpoint.getPosition();
+        Pose pose = follower.pose();
         return new Pose2d(
-                pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH),
-                pose.getHeading(AngleUnit.RADIANS) // Pose2d assumes heading in radians
+                pose.x(), pose.y(),
+                pose.heading() // Pose2d assumes heading in radians
         );
     }
 
     public void resetHeading(double degrees) {
-        pinpoint.setHeading(degrees, AngleUnit.DEGREES);
+        follower.setHeading(Math.toRadians(degrees));
     }
 
     public void resetHeading() {
         resetHeading(0);
     }
 
+    public void driveFieldCentric(double forward, double strafe, double rotate, boolean hold) {
+        DrivePowers powers = ManualDrive.fieldCentric(forward, strafe, -rotate, follower.pose().heading());
+        if (hold)
+            ManualDrive.driveOrHold(follower, powers);
+        else
+            follower.manual(powers);
+    }
+
     public void driveFieldCentric(double forward, double strafe, double rotate) {
-        drive.driveFieldCentric(strafe, forward, rotate, Math.toDegrees(getPose().getHeading()));
-        // driveFieldCentric() assumes heading in degrees
+        driveFieldCentric(forward, strafe, rotate, true); // default to hold
+    }
+
+    @Override
+    public void periodic() {
+        follower.update();
     }
 
     public static final double CELL_X = 60;

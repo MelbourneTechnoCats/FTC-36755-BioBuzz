@@ -25,7 +25,6 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private GamepadEx driverGamepad;
     private GamepadEx mechGamepad;
 
-
     private final double SHOOTER_CHANGE_STEP = 25;
     private final double SHOOTER_MIN_SPEED = 1000;
 
@@ -37,12 +36,7 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
 
     @Override
     public void initialize() {
-        drive = new DriveSubsystem(
-                hardwareMap,
-                RobotConstants.LEFT_FRONT_NAME, RobotConstants.LEFT_BACK_NAME,
-                RobotConstants.RIGHT_FRONT_NAME, RobotConstants.RIGHT_BACK_NAME,
-                RobotConstants.PINPOINT_NAME
-        );
+        drive = new DriveSubsystem(hardwareMap);
         register(drive); // must be done before setting default command!
 
         try {
