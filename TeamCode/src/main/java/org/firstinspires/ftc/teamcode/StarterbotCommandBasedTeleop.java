@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 
+import org.firstinspires.ftc.teamcode.commands.AlignToTargetCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.ShootCommand;
@@ -33,6 +34,8 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private double shootSpeedFar = RobotConstants.SHOOT_SPEED_FAR;
 
     private boolean isFieldCentric = true;
+
+    private boolean suppressHold = false;
 
     @Override
     public void initialize() {
@@ -99,6 +102,9 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
                         },
                         drive
                 ));
+
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whileActiveOnce(new AlignToTargetCommand(drive));
 
         if (shooter != null) {
             GamepadButton rightBumper = mechGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);

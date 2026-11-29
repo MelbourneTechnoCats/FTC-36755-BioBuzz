@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.geometry.Vector2d;
+import com.seattlesolvers.solverslib.util.MathUtils;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class DriveSubsystem extends SubsystemBase {
@@ -75,13 +77,30 @@ public class DriveSubsystem extends SubsystemBase {
     public static final double CELL_Y_CLOSE = 60;
     public static final double CELL_Y_FAR = 144 - CELL_Y_CLOSE;
 
-    public Vector2d getTargetPosition(){
+    public Vector2d getTargetPosition() {
         Pose2d pose = getPose();
         return new Vector2d(CELL_X, (pose.getY() > 72) ? CELL_Y_FAR : CELL_Y_CLOSE);
     }
-    public double getTargetDistance(){
+    public Vector2d getTargetVector() {
         Vector2d targetPosition = getTargetPosition();
         Vector2d currentPosition = new Vector2d(getPose());
-        return targetPosition.minus(currentPosition).magnitude();
+        return targetPosition.minus(currentPosition);
+    }
+
+    public double getTargetDistance() {
+        return getTargetVector().magnitude();
+    }
+
+    public double getTargetHeading() {
+        return MathUtils.normalizeRadians(getTargetVector().angle() + Math.PI, true);
+    }
+
+    public void hold(Pose2d pose) {
+        follower.hold(new Pose(pose.getX(), pose.getY(), pose.getHeading()));
+    }
+
+    public void hold(double headingRad) {
+        Pose2d pose = getPose();
+        hold(new Pose2d(pose.getX(), pose.getY(), headingRad));
     }
 }
