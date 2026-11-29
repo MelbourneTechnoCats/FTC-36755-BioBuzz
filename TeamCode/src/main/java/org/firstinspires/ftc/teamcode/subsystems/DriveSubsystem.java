@@ -25,10 +25,10 @@ public class DriveSubsystem extends SubsystemBase {
         if (hold) {
             ManualDrive.driveOrHold(
                     follower,
-                    forward, strafe, -rotate
+                    forward, -strafe, -rotate
             );
         } else {
-            follower.manual(forward, strafe, -rotate);
+            follower.manual(forward, -strafe, -rotate);
         }
     }
 
@@ -57,7 +57,7 @@ public class DriveSubsystem extends SubsystemBase {
     }
 
     public void driveFieldCentric(double forward, double strafe, double rotate, boolean hold) {
-        DrivePowers powers = ManualDrive.fieldCentric(forward, strafe, -rotate, follower.pose().heading());
+        DrivePowers powers = ManualDrive.fieldCentric(forward, -strafe, -rotate, follower.pose().heading());
         if (hold)
             ManualDrive.driveOrHold(follower, powers);
         else
