@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
 
 public class IntakeSubsystem extends SubsystemBase {
     private final Motor intakeMotor;
+    private Motor transferMotor;
 
     private CRServo leftServo;
     private CRServo rightServo;
@@ -23,7 +24,15 @@ public class IntakeSubsystem extends SubsystemBase {
     ) {
         intakeMotor = new Motor(hardwareMap, RobotConstants.INTAKE_MOTOR_NAME, Motor.GoBILDA.RPM_117);
         intakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        intakeMotor.setInverted(true);
+//        intakeMotor.setInverted(true);
+
+        try {
+            transferMotor = new Motor(hardwareMap, RobotConstants.TRANSFER_MOTOR_NAME, Motor.GoBILDA.RPM_117);
+            transferMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+//            transferMotor.setInverted(true);
+        } catch (Exception e) {
+
+        }
 
         try {
             leftServo = new CRServo(hardwareMap, RobotConstants.LEFT_INTAKE_SERVO_NAME);
@@ -42,5 +51,8 @@ public class IntakeSubsystem extends SubsystemBase {
             servoGroup.set(power);
         }
         intakeMotor.set(power);
+        if (transferMotor != null) {
+            transferMotor.set(power);
+        }
     }
 }
