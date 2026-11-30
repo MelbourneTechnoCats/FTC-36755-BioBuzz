@@ -13,7 +13,8 @@ public class RobotConstants {
     public static final String TRANSFER_MOTOR_NAME = "transfer";
     public static final String LEFT_INTAKE_SERVO_NAME = "left_intake_servo";
     public static final String RIGHT_INTAKE_SERVO_NAME = "right_intake_servo";
-    public static final String LAUNCHER_MOTOR_NAME = "launcher";
+    public static final String BOTTOM_LAUNCHER_MOTOR_NAME = "bottom_launcher";
+    public static final String TOP_LAUNCHER_MOTOR_NAME = "top_launcher";
     public static final String GATE_SERVO_NAME = "windmillServo";
 
     public static final String RIGHT_FLOWER_SERVO_NAME = "right_flower_servo";

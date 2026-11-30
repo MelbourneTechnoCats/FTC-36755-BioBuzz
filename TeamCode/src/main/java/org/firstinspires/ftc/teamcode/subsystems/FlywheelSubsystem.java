@@ -4,12 +4,17 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
+import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 public class FlywheelSubsystem extends SubsystemBase {
-    private final Motor launcherMotor;
+    private final Motor topLauncherMotor;
+
+    private final Motor bottomLauncherMotor;
+
+    private final MotorGroup launcherMotorGroup;
 
     private final double kP = 50.0;
     private final double kI = 0.0;
@@ -28,11 +33,15 @@ public class FlywheelSubsystem extends SubsystemBase {
     private final Telemetry dashboardTelemetry;
 
     public FlywheelSubsystem(final HardwareMap hardwareMap) {
-        launcherMotor = new Motor(hardwareMap, RobotConstants.LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
-        launcherMotor.setRunMode(Motor.RunMode.VelocityControl);
-        launcherMotor.setFeedforwardCoefficients(kS, kV);
-        launcherMotor.setVeloCoefficients(kP, kI, kD);
-        launcherMotor.setBuffer(1.0);
+        topLauncherMotor = new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
+        bottomLauncherMotor =  new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
+        bottomLauncherMotor.setInverted(true);
+        launcherMotorGroup = new MotorGroup(topLauncherMotor, bottomLauncherMotor);
+
+        launcherMotorGroup.setRunMode(Motor.RunMode.VelocityControl);
+        launcherMotorGroup.setFeedforwardCoefficients(kS, kV);
+        launcherMotorGroup.setVeloCoefficients(kP, kI, kD);
+        launcherMotorGroup.setBuffer(1.0);
 
         FtcDashboard dashboard = FtcDashboard.getInstance();
         dashboardTelemetry = dashboard.getTelemetry();
@@ -51,7 +60,7 @@ public class FlywheelSubsystem extends SubsystemBase {
         dashboardTelemetry.addData("Shooter Current Velocity", getVelocity());
         dashboardTelemetry.update();
 
-        launcherMotor.set(targetVelocity / MAX_TICKS_PER_SECOND);
+        launcherMotorGroup.set(targetVelocity / MAX_TICKS_PER_SECOND);
     }
 
     public void run(double targetVelocity) { // in ticks per second
@@ -59,6 +68,6 @@ public class FlywheelSubsystem extends SubsystemBase {
     }
 
     public double getVelocity() { // in ticks per second
-        return launcherMotor.getCorrectedVelocity();
+        return launcherMotorGroup.getCorrectedVelocity();
     }
 }
