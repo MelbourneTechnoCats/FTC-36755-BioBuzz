@@ -205,6 +205,8 @@ public class GeneralAuto extends CommandOpMode {
 
     private ParkSide parkSide = ParkSide.CLOSE;
 
+    private Cycles cycles = Cycles.CYCLE1;
+
     @Override
     public void initialize_loop() {
         // TODO: things to run after initialize(), while the robot is still in Init (think auto config)
@@ -226,8 +228,26 @@ public class GeneralAuto extends CommandOpMode {
             parkSide = (parkSide == ParkSide.CLOSE) ? ParkSide.FAR : ParkSide.CLOSE;
         }
 
+        if (driverGamepad.wasJustPressed(GamepadKeys.Button.SQUARE)) {
+            switch (cycles) {
+                case CYCLE1:
+                    cycles = Cycles.CYCLE2;
+                    break;
+                case CYCLE2:
+                    cycles = Cycles.CYCLE3;
+                    break;
+                case CYCLE3:
+                    cycles = Cycles.CYCLE4;
+                    break;
+                case CYCLE4:
+                    cycles = Cycles.CYCLE1;
+                    break;
+            }
+        }
+
         telemetry.addData("Alliance is (Press Circle to switch)", alliance);
         telemetry.addData("Park-side is (Press Triangle to switch)", parkSide);
+        telemetry.addData("Total Cycles is (Press Square to switch)", cycles);
 
         telemetry.update();
 
@@ -321,56 +341,115 @@ public class GeneralAuto extends CommandOpMode {
             schedule(new SequentialCommandGroup(
                     new FollowPathCommand(follower, shootPath, true),
                     getShootCommand(),
-                    gardenIntakeCommand,
-                    new FollowPathCommand(follower, gardenToScanPath),
-                    new WaitUntilCommand(
-                            () -> isTagVisible(closeTagIds)
-                    ).withTimeout(TAG_WAIT_TIME),
                     new ConditionalCommand(
                             new SequentialCommandGroup(
-                                    new FollowPathCommand(follower, shootCloseToShootFarPath),
-                                    getShootCommand(),
-                                    getShootFarToFarFlowerIntakeToScanCommand(),
+                                    new FollowPathCommand(follower, parkPathNoTip)
+                            ),
+                            new SequentialCommandGroup(
+                                    gardenIntakeCommand,
+                                    new FollowPathCommand(follower, gardenToScanPath),
                                     new WaitUntilCommand(
-                                            () -> isTagVisible(farTagIds)
+                                            () -> isTagVisible(closeTagIds)
                                     ).withTimeout(TAG_WAIT_TIME),
                                     new ConditionalCommand(
                                             new SequentialCommandGroup(
-                                                    new FollowPathCommand(follower, shootFarToShootClosePath),
+                                                    new FollowPathCommand(follower, shootCloseToShootFarPath),
                                                     getShootCommand(),
-                                                    getShootCloseToCloseFlowerIntakeToShootCloseCommand(),
-                                                    getShootCommand(),
-                                                    new FollowPathCommand(follower, parkPathNoTip)
-                                            ),
-                                            new SequentialCommandGroup(
-                                                    getShootCommand(),
-                                                    getShootFarToCloseFlowerIntakeToShootCloseCommand(),
-                                                    new WaitUntilCommand(
-                                                            () -> isTagVisible(closeTagIds)
-                                                    ).withTimeout(TAG_WAIT_TIME),
                                                     new ConditionalCommand(
                                                             new SequentialCommandGroup(
-                                                                    new FollowPathCommand(follower, shootCloseToShootFarPath),
-                                                                    getShootCommand(),
                                                                     new FollowPathCommand(follower, parkPathTip)
                                                             ),
                                                             new SequentialCommandGroup(
-                                                                    getShootCommand(),
-                                                                    new FollowPathCommand(follower, parkPathNoTip)
-                                                            ), () -> !isTagVisible(closeTagIds)
+                                                                    getShootFarToFarFlowerIntakeToScanCommand(),
+                                                                    new WaitUntilCommand(
+                                                                            () -> isTagVisible(farTagIds)
+                                                                    ).withTimeout(TAG_WAIT_TIME),
+                                                                    new ConditionalCommand(
+                                                                            new SequentialCommandGroup(
+                                                                                    new FollowPathCommand(follower, shootFarToShootClosePath),
+                                                                                    getShootCommand(),
+                                                                                    new ConditionalCommand(
+                                                                                            new SequentialCommandGroup(
+                                                                                                    new FollowPathCommand(follower, parkPathNoTip)
+                                                                                            ),
+                                                                                            new SequentialCommandGroup(
+
+                                                                                                    getShootCloseToCloseFlowerIntakeToShootCloseCommand(),
+                                                                                                    getShootCommand(),
+                                                                                                    new FollowPathCommand(follower, parkPathNoTip)
+                                                                                            ), () -> cycles == Cycles.CYCLE3
+                                                                                    )
+                                                                            ),
+                                                                            new SequentialCommandGroup(
+                                                                                    getShootCommand(),
+                                                                                    new ConditionalCommand(
+                                                                                            new SequentialCommandGroup(
+                                                                                                    new FollowPathCommand(follower, parkPathTip)
+                                                                                            ),
+                                                                                            new SequentialCommandGroup(
+
+                                                                                                    getShootFarToCloseFlowerIntakeToShootCloseCommand(),
+                                                                                                    new WaitUntilCommand(
+                                                                                                            () -> isTagVisible(closeTagIds)
+                                                                                                    ).withTimeout(TAG_WAIT_TIME),
+                                                                                                    new ConditionalCommand(
+                                                                                                            new SequentialCommandGroup(
+                                                                                                                    new FollowPathCommand(follower, shootCloseToShootFarPath),
+                                                                                                                    getShootCommand(),
+                                                                                                                    new FollowPathCommand(follower, parkPathTip)
+                                                                                                            ),
+                                                                                                            new SequentialCommandGroup(
+                                                                                                                    getShootCommand(),
+                                                                                                                    new FollowPathCommand(follower, parkPathNoTip)
+                                                                                                            ), () -> !isTagVisible(closeTagIds)
+                                                                                                    )
+                                                                                            ), () -> cycles == Cycles.CYCLE3
+                                                                                    )
+
+                                                                            ), () -> !isTagVisible(farTagIds)
+                                                                    )
+                                                            ), () -> cycles == Cycles.CYCLE2
                                                     )
 
-                                            ), () -> !isTagVisible(farTagIds)
+                                            ),
+                                            new SequentialCommandGroup(
+                                                    getShootCommand(),
+                                                    new ConditionalCommand(
+                                                            new SequentialCommandGroup(
+                                                                    new FollowPathCommand(follower, parkPathNoTip)
+                                                            ),
+                                                            new SequentialCommandGroup(
+                                                                    getShootCloseToFarFlowerIntakeToShootFarCommand(),
+                                                                    getShootCommand(),
+                                                                    new ConditionalCommand(
+                                                                            new SequentialCommandGroup(
+                                                                                    new FollowPathCommand(follower, parkPathTip)
+                                                                            ),
+                                                                            new SequentialCommandGroup(
+                                                                                    getShootFarToCloseFlowerIntakeToShootCloseCommand(),
+                                                                                    new WaitUntilCommand(
+                                                                                            () -> isTagVisible(farTagIds)
+                                                                                    ).withTimeout(TAG_WAIT_TIME),
+                                                                                    new ConditionalCommand(
+                                                                                            new SequentialCommandGroup(
+                                                                                                    new FollowPathCommand(follower, shootCloseToShootFarPath),
+                                                                                                    getShootCommand(),
+                                                                                                    new FollowPathCommand(follower, parkPathTip)
+                                                                                            ),
+                                                                                            new SequentialCommandGroup(
+                                                                                                    getShootCommand(),
+                                                                                                    new FollowPathCommand(follower, parkPathNoTip)
+                                                                                            ), () -> !isTagVisible(farTagIds)
+                                                                                    )
+                                                                            ), () -> cycles == Cycles.CYCLE3
+                                                                    )
+                                                            ), () -> cycles == Cycles.CYCLE2
+                                                    )
+
+
+                                            ), () -> !isTagVisible(closeTagIds)
                                     )
-
-                            ),
-                            new SequentialCommandGroup(
-                                    getShootCommand(),
-                                    getShootCloseToFarFlowerIntakeToShootFarCommand(),
-                                    getShootCommand(),
-                                    new FollowPathCommand(follower, parkPathTip)
-
-                            ), () -> !isTagVisible(closeTagIds)
+                            ), () -> cycles == Cycles.CYCLE1
                     )
             ));
         }
