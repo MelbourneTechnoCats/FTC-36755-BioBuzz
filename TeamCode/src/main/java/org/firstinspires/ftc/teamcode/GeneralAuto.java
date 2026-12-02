@@ -278,11 +278,11 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command getShootCommand() {
-//        return new ParallelRaceGroup(
-//                new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE),
-//                new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new WaitCommand(SHOOT_TIME))
-//        ).withTimeout(MAX_SHOOT_TIME);
-        return new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(MAX_SHOOT_TIME);
+        return new ParallelRaceGroup(
+                new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE),
+                new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new WaitCommand(SHOOT_TIME)),
+                new WaitCommand(MAX_SHOOT_TIME)
+        );
     }
 
     private Command getShootFarToFarFlowerIntakeToScanCommand() {
