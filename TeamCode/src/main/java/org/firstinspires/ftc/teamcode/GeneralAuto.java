@@ -5,9 +5,11 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
+import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
@@ -144,6 +146,15 @@ public class GeneralAuto extends CommandOpMode {
     private static final long TAG_WAIT_TIME = 1000;
 
     private static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
+
+    // When the timer reaches this time, the robot will drive to park regardless of what it is doing
+    private static final double PARK_TIME_SECONDS = 27;
+
+    private final ElapsedTime autoTimer = new ElapsedTime();
+
+    private boolean parked = false;
+
+    private Pose parkPose;
 
     private boolean atFar = false;
 
@@ -369,6 +380,16 @@ public class GeneralAuto extends CommandOpMode {
                 () -> atFar);
     }
 
+    private Command parkFromCurrentPose() {
+        return new SequentialCommandGroup(
+                new FlowerIntakeCommand(flowerIntake, false), // may have been left on by an interrupted flower cycle
+                new DeferredCommand(() -> {
+                    Pose currentPose = follower.pose();
+                    Path path = Paths.line(currentPose, parkPose).linear(currentPose, parkPose);
+                    return new FollowPathCommand(follower, path);
+                }, null)
+        );
+    }
 
 
     @Override
@@ -387,7 +408,7 @@ public class GeneralAuto extends CommandOpMode {
 
 
 
-            Pose parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(13, 96, 0) : new Pose(13, 120, 0);
+            parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(13, 96, 0) : new Pose(13, 120, 0);
             parkPathTip = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
             if (parkSide == ParkSide.CLOSE) {
                 parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
@@ -404,28 +425,34 @@ public class GeneralAuto extends CommandOpMode {
                 scanAndShoot(false)); // cycle 2: garden
         if (cycles >= 3) auto.addCommands(farFlowerCycle());   // cycle 3: far flower
         if (cycles >= 4) auto.addCommands(closeFlowerCycle()); // cycle 4: close flower
-        auto.addCommands(park());
-        schedule(auto);
+        auto.addCommands(park(), new InstantCommand(() -> parked = true));
 
 
-
-
-
-        }
-
-        @Override
-        public void run () {
-            super.run();
-
-            follower.update(); // REQUIRED FOR DRIVETRAIN TO RUN!!!!
-
-            // publish robot position data
-            Pose pose = follower.pose();
-            telemetry.addData("Pose", "heading: %.2f deg, X: %.2f in, Y: %.2f in", Math.toDegrees(pose.heading()), pose.x(), pose.y());
-            RobotState.updateRobotPose(pose);
-
-            telemetry.addData("Tag visible", limelight.isTagVisible((alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS));
-
-            telemetry.update();
-        }
+        // Start parking from current post if timer has exceeded PARK_TIME_SECONDS
+        parked = false;
+        autoTimer.reset();
+        schedule(new SequentialCommandGroup(
+                new ParallelRaceGroup(
+                        auto,
+                        new WaitUntilCommand(() -> autoTimer.seconds() >= PARK_TIME_SECONDS)
+                ),
+                new ConditionalCommand(new InstantCommand(), parkFromCurrentPose(), () -> parked)
+        ));
     }
+
+    @Override
+    public void run () {
+        super.run();
+
+        follower.update(); // REQUIRED FOR DRIVETRAIN TO RUN!!!!
+
+        // publish robot position data
+        Pose pose = follower.pose();
+        telemetry.addData("Pose", "heading: %.2f deg, X: %.2f in, Y: %.2f in", Math.toDegrees(pose.heading()), pose.x(), pose.y());
+        RobotState.updateRobotPose(pose);
+
+        telemetry.addData("Tag visible", limelight.isTagVisible((alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS));
+
+        telemetry.update();
+    }
+}
