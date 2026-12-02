@@ -16,35 +16,43 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     private final MotorGroup launcherMotorGroup;
 
-    private final double kP = 50.0;
+    private final double kP = 40.0;
     private final double kI = 0.0;
     private final double kD = 0.0;
 
-    private final double kS = 43.4433182;
-    private final double kV = 1.077729822;
+    private final double kS = 94.10781446;
+    private final double kV = 0.697868784;
 
     private static final double ENCODER_RESOLUTION = 28; // counts per rotation
-    private static final double MAX_RPM = 6000;
 
     private static final double TARGET_VELOCITY_THRESHOLD = 50; // difference between target and actual velocity before we can start feeding
 
-    public static final double MAX_TICKS_PER_SECOND = (MAX_RPM / 60) * ENCODER_RESOLUTION;
+    public static final double MAX_TICKS_PER_SECOND = 1300.0;
+    public static final double MAX_RPM = (MAX_TICKS_PER_SECOND / ENCODER_RESOLUTION) * 60;
 
     private final Telemetry dashboardTelemetry;
 
     public FlywheelSubsystem(final HardwareMap hardwareMap) {
         topLauncherMotor = new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
-        bottomLauncherMotor =  new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
-        bottomLauncherMotor.setInverted(true);
+        bottomLauncherMotor =  new Motor(hardwareMap, RobotConstants.BOTTOM_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
+        topLauncherMotor.setInverted(true);
         launcherMotorGroup = new MotorGroup(topLauncherMotor, bottomLauncherMotor);
 
         launcherMotorGroup.setRunMode(Motor.RunMode.VelocityControl);
-        launcherMotorGroup.setFeedforwardCoefficients(kS, kV);
-        launcherMotorGroup.setVeloCoefficients(kP, kI, kD);
+        setFeedforwardCoefficients(kS, kV);
+        setPIDCoefficients(kP, kI, kD);
         launcherMotorGroup.setBuffer(1.0);
 
         FtcDashboard dashboard = FtcDashboard.getInstance();
         dashboardTelemetry = dashboard.getTelemetry();
+    }
+
+    public void setFeedforwardCoefficients(double kS, double kV) {
+        launcherMotorGroup.setFeedforwardCoefficients(kS, kV);
+    }
+
+    public void setPIDCoefficients(double kP, double kI, double kD) {
+        launcherMotorGroup.setVeloCoefficients(kP, kI, kD);
     }
 
     private double targetVelocity = 0;
@@ -58,6 +66,7 @@ public class FlywheelSubsystem extends SubsystemBase {
         dashboardTelemetry.addData("Shooter Target Velocity", targetVelocity);
         dashboardTelemetry.addData("Shooter Target Threshold", targetVelocity - TARGET_VELOCITY_THRESHOLD);
         dashboardTelemetry.addData("Shooter Current Velocity", getVelocity());
+        dashboardTelemetry.addData("Shooter Power", getPower());
         dashboardTelemetry.update();
 
         launcherMotorGroup.set(targetVelocity / MAX_TICKS_PER_SECOND);
@@ -68,6 +77,10 @@ public class FlywheelSubsystem extends SubsystemBase {
     }
 
     public double getVelocity() { // in ticks per second
-        return launcherMotorGroup.getCorrectedVelocity();
+        return topLauncherMotor.getCorrectedVelocity();
+    }
+
+    public double getPower() {
+        return topLauncherMotor.get();
     }
 }
