@@ -31,7 +31,6 @@ public class FlowerIntakeSubsystem extends SubsystemBase {
     }
 
     public void startFlowerIntake() {
-
        flowerServoGroup.set(INTAKE_POSITION);
     }
 

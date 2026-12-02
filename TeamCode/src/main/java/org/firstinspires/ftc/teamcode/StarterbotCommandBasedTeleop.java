@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.HoodSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
@@ -31,6 +32,7 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private TransferSubsystem transfer;
     private FlywheelSubsystem flywheel;
     private GateSubsystem gate;
+    private HoodSubsystem hood;
 
     private FlowerIntakeSubsystem flowerIntake;
 
@@ -84,6 +86,13 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         } catch (Exception e) {
             flywheel = null;
             gate = null;
+        }
+
+        try {
+            hood = new HoodSubsystem(hardwareMap);
+            register(hood);
+        } catch (Exception e) {
+
         }
 
         try{
