@@ -42,7 +42,6 @@ public class FlywheelSubsystem extends SubsystemBase {
         bottomLauncherMotor.setBuffer(1.0);
 
         launcherMotorGroup = new MotorGroup(topLauncherMotor, bottomLauncherMotor);
-        launcherMotorGroup.setRunMode(Motor.RunMode.VelocityControl);
         setFeedforwardCoefficients(kS, kV);
         setPIDCoefficients(kP, kI, kD);
 
@@ -72,7 +71,13 @@ public class FlywheelSubsystem extends SubsystemBase {
         dashboardTelemetry.addData("Shooter Power", getPower());
         dashboardTelemetry.update();
 
-        launcherMotorGroup.set(targetVelocity / MAX_TICKS_PER_SECOND);
+        if (targetVelocity == 0) { // zero target velocity - let the motor coast down instead of forcing velocity to zero using PID
+            launcherMotorGroup.setRunMode(Motor.RunMode.RawPower);
+            launcherMotorGroup.set(0);
+        } else {
+            launcherMotorGroup.setRunMode(Motor.RunMode.VelocityControl);
+            launcherMotorGroup.set(targetVelocity / MAX_TICKS_PER_SECOND);
+        }
     }
 
     public void run(double targetVelocity) { // in ticks per second
