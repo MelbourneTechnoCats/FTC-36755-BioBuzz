@@ -373,8 +373,8 @@ public class GeneralAuto extends CommandOpMode {
                             new IntakeCommand(intake, transfer, INTAKE_POWER)
                     ).withTimeout(INTAKE_MAX_TIME);
 
-            List<Integer> closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
-            List<Integer> farTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_FAR_IDS : LimelightSubsystem.RED_FAR_IDS;
+            closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
+             farTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_FAR_IDS : LimelightSubsystem.RED_FAR_IDS;
 
 
 
