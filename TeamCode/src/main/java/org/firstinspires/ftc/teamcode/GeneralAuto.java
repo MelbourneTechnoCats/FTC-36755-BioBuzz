@@ -288,48 +288,44 @@ public class GeneralAuto extends CommandOpMode {
     private Command getShootFarToFarFlowerIntakeToScanCommand() {
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake, true),
+                        new FlowerIntakeCommand(flowerIntake),
                         new FollowPathCommand(follower, shootFarToFarFlowerIntakePath),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, farFlowerToScanPath),
-                new FlowerIntakeCommand(flowerIntake, false)
+                new FollowPathCommand(follower, farFlowerToScanPath)
         );
     }
 
     private Command getShootFarToCloseFlowerIntakeToShootCloseCommand() {
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake, true),
+                        new FlowerIntakeCommand(flowerIntake),
                         new FollowPathCommand(follower, shootFarToCloseFlowerIntakePath),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, closeFlowerToShootClosePath),
-                new FlowerIntakeCommand(flowerIntake, false)
+                new FollowPathCommand(follower, closeFlowerToShootClosePath)
         );
     }
 
     private Command getShootCloseToCloseFlowerIntakeToShootCloseCommand() {
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake, true),
+                        new FlowerIntakeCommand(flowerIntake),
                         new FollowPathCommand(follower, shootCloseToCloseFlowerIntakePath),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, closeFlowerToShootClosePath),
-                new FlowerIntakeCommand(flowerIntake, false)
+                new FollowPathCommand(follower, closeFlowerToShootClosePath)
         );
     }
 
     private Command getShootCloseToFarFlowerIntakeToShootFarCommand() {
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake, true),
+                        new FlowerIntakeCommand(flowerIntake),
                         new FollowPathCommand(follower, shootCloseToFarFlowerIntakePath),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, farFlowerToScanPath),
-                new FlowerIntakeCommand(flowerIntake, false)
+                new FollowPathCommand(follower, farFlowerToScanPath)
         );
     }
 
@@ -381,14 +377,11 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command parkFromCurrentPose() {
-        return new SequentialCommandGroup(
-                new FlowerIntakeCommand(flowerIntake, false), // may have been left on by an interrupted flower cycle
-                new DeferredCommand(() -> {
-                    Pose currentPose = follower.pose();
-                    Path path = Paths.line(currentPose, parkPose).linear(currentPose, parkPose);
-                    return new FollowPathCommand(follower, path);
-                }, null)
-        );
+        return new DeferredCommand(() -> {
+            Pose currentPose = follower.pose();
+            Path path = Paths.line(currentPose, parkPose).linear(currentPose, parkPose);
+            return new FollowPathCommand(follower, path);
+        }, null);
     }
 
 
