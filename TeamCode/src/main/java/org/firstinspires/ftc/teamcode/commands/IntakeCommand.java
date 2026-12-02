@@ -1,43 +1,24 @@
 package org.firstinspires.ftc.teamcode.commands;
 
-import com.seattlesolvers.solverslib.command.CommandBase;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 
 import java.util.function.DoubleSupplier;
 
-public class IntakeCommand extends CommandBase {
-    private final IntakeSubsystem intake;
-    private final DoubleSupplier powerSupplier;
-
-    public IntakeCommand(
-            final IntakeSubsystem intake,
-            final DoubleSupplier powerSupplier
-    ) {
-        this.intake = intake;
-        this.powerSupplier = powerSupplier;
-        addRequirements(intake);
+public class IntakeCommand extends ParallelCommandGroup {
+    public IntakeCommand(final IntakeSubsystem intake, final TransferSubsystem transfer, double power) {
+        addCommands(
+                new MotorCommand(intake, power),
+                new MotorCommand(transfer, power)
+        );
     }
 
-    public IntakeCommand(
-            final IntakeSubsystem intake,
-            final double power
-    ) {
-        this(intake, () -> power);
-    }
-
-    @Override
-    public void initialize() {
-
-    }
-
-    @Override
-    public void execute() {
-        intake.run(powerSupplier.getAsDouble());
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        intake.run(0);
+    public IntakeCommand(final IntakeSubsystem intake, final TransferSubsystem transfer, DoubleSupplier powerSupplier) {
+        addCommands(
+                new MotorCommand(intake, powerSupplier),
+                new MotorCommand(transfer, powerSupplier)
+        );
     }
 }

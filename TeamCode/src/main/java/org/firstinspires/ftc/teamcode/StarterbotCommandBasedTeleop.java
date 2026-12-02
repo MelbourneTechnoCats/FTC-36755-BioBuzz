@@ -14,17 +14,21 @@ import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.commands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
+import org.firstinspires.ftc.teamcode.commands.MotorCommand;
+import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.utilities.ShooterTargeting;
 
 @TeleOp(name = "Command-Based Teleop", group = "StarterBot")
 public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private DriveSubsystem drive;
     private IntakeSubsystem intake;
+    private TransferSubsystem transfer;
     private FlywheelSubsystem flywheel;
     private GateSubsystem gate;
 
@@ -34,7 +38,7 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
     private GamepadEx mechGamepad;
 
     private final double SHOOTER_CHANGE_STEP = 25;
-    private final double SHOOTER_MIN_SPEED = 1000;
+    private final double SHOOTER_MIN_SPEED = 250;
 
     private double shootSpeedClose = RobotConstants.SHOOT_SPEED_CLOSE;
 
@@ -44,6 +48,14 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
 
     private boolean suppressHold = false;
 
+    private double getIntakePower() {
+        double power = (
+                driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
+                        - driverGamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
+        );
+        return power;
+    }
+
     @Override
     public void initialize() {
         drive = new DriveSubsystem(hardwareMap);
@@ -52,6 +64,13 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         try {
             intake = new IntakeSubsystem(hardwareMap);
             register(intake);
+        } catch (Exception e) {
+
+        }
+
+        try {
+            transfer = new TransferSubsystem(hardwareMap);
+            register(transfer);
         } catch (Exception e) {
 
         }
@@ -92,17 +111,14 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         ));
 
         if(intake != null){
-            intake.setDefaultCommand(new IntakeCommand(
-                    intake,
-                    () -> {
-                        double power = (
-                                driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
-                                - driverGamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
-                        );
-                        if (flywheel != null && flywheel.isTargetVelocityReached())
-                            power += 0.5;
-                        return power;
-                    }
+            intake.setDefaultCommand(new MotorCommand(
+                    intake, this::getIntakePower
+            ));
+        }
+
+        if(transfer != null){
+            transfer.setDefaultCommand(new MotorCommand(
+                    transfer, this::getIntakePower
             ));
         }
 
@@ -130,16 +146,16 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
 
             rightBumper
                     .and(leftBumper.negate())
-                    .whileActiveContinuous(new FlywheelCommand(flywheel, () -> shootSpeedClose));
+                    .whileActiveContinuous(new ShootCommand(flywheel, transfer, gate, () -> shootSpeedClose));
 
 
             leftBumper
                     .and(rightBumper.negate())
-                    .whileActiveContinuous(new FlywheelCommand(flywheel, () -> shootSpeedFar));
+                    .whileActiveContinuous(new ShootCommand(flywheel, transfer, gate, () -> shootSpeedFar));
 
             leftBumper
                     .and(rightBumper)
-                    .whileActiveContinuous(new FlywheelCommand(flywheel, ShooterTargeting.calculateVelocity(drive.getTargetDistance())));
+                    .whileActiveContinuous(new AutoShootCommand(drive, flywheel, transfer, gate));
 
             mechGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                     .whenPressed(() -> {

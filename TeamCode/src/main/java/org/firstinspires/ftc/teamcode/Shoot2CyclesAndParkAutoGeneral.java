@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 
 import java.util.List;
 
@@ -34,6 +35,7 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
     private Follower follower;
     private FlywheelSubsystem flywheel;
     private IntakeSubsystem intake;
+    private TransferSubsystem transfer;
     private GateSubsystem gate;
 
     private LimelightSubsystem limelight;
@@ -128,6 +130,13 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
         }
 
         try{
+            transfer = new TransferSubsystem(hardwareMap);
+            register(transfer);
+        } catch (Exception e) {
+
+        }
+
+        try{
             limelight = new LimelightSubsystem(hardwareMap);
             register(limelight);
         } catch (Exception e) {
@@ -193,7 +202,7 @@ public class Shoot2CyclesAndParkAutoGeneral extends CommandOpMode {
         Command gardenIntakeCommand =
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, intakePath,true),
-                        new IntakeCommand(intake,INTAKE_POWER)
+                        new IntakeCommand(intake, transfer,INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME);
 
         List<Integer> startTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;

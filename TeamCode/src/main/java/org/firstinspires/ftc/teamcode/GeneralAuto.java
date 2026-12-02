@@ -20,12 +20,14 @@ import org.firstinspires.ftc.teamcode.commands.FeedCommand;
 import org.firstinspires.ftc.teamcode.commands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
+import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 
 import java.util.List;
 
@@ -37,6 +39,7 @@ public class GeneralAuto extends CommandOpMode {
     private Follower follower;
     private FlywheelSubsystem flywheel;
     private IntakeSubsystem intake;
+    private TransferSubsystem transfer;
     private GateSubsystem gate;
 
     private FlowerIntakeSubsystem flowerIntake;
@@ -176,6 +179,13 @@ public class GeneralAuto extends CommandOpMode {
         }
 
         try {
+            transfer = new TransferSubsystem(hardwareMap);
+            register(transfer);
+        } catch (Exception e) {
+
+        }
+
+        try {
             limelight = new LimelightSubsystem(hardwareMap);
             register(limelight);
         } catch (Exception e) {
@@ -253,10 +263,7 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command getShootCommand() {
-        return new ParallelCommandGroup(
-                new FlywheelCommand(flywheel, RobotConstants.SHOOT_SPEED_CLOSE),
-                new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new FeedCommand(gate))
-        ).withTimeout(SHOOT_TIME);
+        return new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(SHOOT_TIME);
     }
 
     private Command getShootFarToFarFlowerIntakeToScanCommand() {
@@ -264,7 +271,7 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelCommandGroup(
                         new FlowerIntakeCommand(flowerIntake, true),
                         new FollowPathCommand(follower, shootFarToFarFlowerIntakePath),
-                        new IntakeCommand(intake, INTAKE_POWER)
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
                 new FollowPathCommand(follower, farFlowerToScanPath),
                 new FlowerIntakeCommand(flowerIntake, false)
@@ -276,7 +283,7 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelCommandGroup(
                         new FlowerIntakeCommand(flowerIntake, true),
                         new FollowPathCommand(follower, shootFarToCloseFlowerIntakePath),
-                        new IntakeCommand(intake, INTAKE_POWER)
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
                 new FollowPathCommand(follower, closeFlowerToShootClosePath),
                 new FlowerIntakeCommand(flowerIntake, false)
@@ -288,7 +295,7 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelCommandGroup(
                         new FlowerIntakeCommand(flowerIntake, true),
                         new FollowPathCommand(follower, shootCloseToCloseFlowerIntakePath),
-                        new IntakeCommand(intake, INTAKE_POWER)
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
                 new FollowPathCommand(follower, closeFlowerToShootClosePath),
                 new FlowerIntakeCommand(flowerIntake, false)
@@ -300,7 +307,7 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelCommandGroup(
                         new FlowerIntakeCommand(flowerIntake, true),
                         new FollowPathCommand(follower, shootCloseToFarFlowerIntakePath),
-                        new IntakeCommand(intake, INTAKE_POWER)
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME),
                 new FollowPathCommand(follower, farFlowerToScanPath),
                 new FlowerIntakeCommand(flowerIntake, false)
@@ -363,7 +370,7 @@ public class GeneralAuto extends CommandOpMode {
             Command gardenIntakeCommand =
                     new ParallelCommandGroup(
                             new FollowPathCommand(follower, intakePath, true),
-                            new IntakeCommand(intake, INTAKE_POWER)
+                            new IntakeCommand(intake, transfer, INTAKE_POWER)
                     ).withTimeout(INTAKE_MAX_TIME);
 
             List<Integer> closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
