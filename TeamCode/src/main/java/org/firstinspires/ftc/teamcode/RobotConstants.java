@@ -22,7 +22,7 @@ public class RobotConstants {
     public static final double PINPOINT_Y_OFFSET = -4.549142131655235;
     public static final DistanceUnit PINPOINT_OFFSET_UNIT = DistanceUnit.INCH;
 
-    public static final double SHOOT_SPEED_CLOSE = 550;
+    public static final double SHOOT_SPEED_CLOSE = 650;
     //TODO Tune after shooter is finished
 
     public static final double SHOOT_SPEED_FAR = 600;
