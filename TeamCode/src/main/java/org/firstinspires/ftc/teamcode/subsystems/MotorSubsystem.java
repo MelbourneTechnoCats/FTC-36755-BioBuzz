@@ -11,7 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 public class MotorSubsystem extends SubsystemBase {
-    private final MotorEx motor;
+    protected final MotorEx motor;
 
     public MotorSubsystem(
             final HardwareMap hardwareMap,

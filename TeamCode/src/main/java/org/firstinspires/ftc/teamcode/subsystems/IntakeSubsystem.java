@@ -7,5 +7,6 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
 public class IntakeSubsystem extends MotorSubsystem {
     public IntakeSubsystem(final HardwareMap hardwareMap) {
         super(hardwareMap, RobotConstants.INTAKE_MOTOR_NAME);
+        motor.setInverted(true);
     }
 }
