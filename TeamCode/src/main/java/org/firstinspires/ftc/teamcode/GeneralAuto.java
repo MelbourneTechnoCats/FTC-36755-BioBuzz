@@ -10,15 +10,15 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.commands.FeedCommand;
 import org.firstinspires.ftc.teamcode.commands.FlowerIntakeCommand;
-import org.firstinspires.ftc.teamcode.commands.FlywheelCommand;
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -51,7 +51,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     private Pose shootPoseClose = new Pose(
-            60, 30, Math.toRadians(90 + 180)
+            60, 23, Math.toRadians(90 + 180)
     );
 
     private Pose intakeMidPose = new Pose(
@@ -59,7 +59,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     private Pose intakePose = new Pose(
-            11, 13, Math.toRadians(270)
+            9, 13, Math.toRadians(270)
     );
 
 
@@ -69,7 +69,7 @@ public class GeneralAuto extends CommandOpMode {
 
 
     private Pose shootPoseFar = new Pose(
-            60, 144 - 30 + 5, Math.toRadians(90)
+            60, 144 - 23, Math.toRadians(90)
     );
 
     private Pose shootFarToParkMidPose = new Pose(
@@ -85,7 +85,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     private Pose farFlowerIntakePose = new Pose(
-            48, 131, Math.toRadians(90)
+            48, 144 - 19, Math.toRadians(90)
     );
 
     private Pose shootPoseFarToCloseFlowerIntakeMidPose1 = new Pose(
@@ -105,7 +105,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     private Pose closeFlowerIntakePose = new Pose(
-            11, 48, Math.toRadians(180)
+            19, 48, Math.toRadians(180)
     );
 
     private Path shootPath;
@@ -134,8 +134,8 @@ public class GeneralAuto extends CommandOpMode {
 
     private Path closeFlowerToShootClosePath;
 
-
-    private static final long SHOOT_TIME = 6000;
+    private static final long SHOOT_TIME = 1000;
+    private static final long MAX_SHOOT_TIME = 5000;
 
     private static final double INTAKE_POWER = 1;
 
@@ -149,6 +149,11 @@ public class GeneralAuto extends CommandOpMode {
 
     private List<Integer> closeTagIds, farTagIds;
 
+    private void setStartingPose() {
+        follower.setPose(startingPose);
+        RobotState.updateRobotPose(startingPose); // initialise robot pose to starting pose from auto - in case we do not proceed with starting
+    }
+
     @Override
     public void initialize() {
         reset();
@@ -156,8 +161,7 @@ public class GeneralAuto extends CommandOpMode {
         driverGamepad = new GamepadEx(gamepad1);
 
         follower = Constants.createFollower(hardwareMap);
-        follower.setPose(startingPose);
-        RobotState.updateRobotPose(startingPose); // initialise robot pose to starting pose from auto - in case we do not proceed with starting
+        setStartingPose();
 
         try {
             flywheel = new FlywheelSubsystem(hardwareMap);
@@ -263,7 +267,11 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command getShootCommand() {
-        return new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(SHOOT_TIME);
+//        return new ParallelRaceGroup(
+//                new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE),
+//                new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new WaitCommand(SHOOT_TIME))
+//        ).withTimeout(MAX_SHOOT_TIME);
+        return new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE).withTimeout(MAX_SHOOT_TIME);
     }
 
     private Command getShootFarToFarFlowerIntakeToScanCommand() {
@@ -366,6 +374,7 @@ public class GeneralAuto extends CommandOpMode {
     @Override
         public void preRun () {
             // NOTE: this is run the moment Play is pressed
+            setStartingPose();
 
             Command gardenIntakeCommand =
                     new ParallelCommandGroup(
