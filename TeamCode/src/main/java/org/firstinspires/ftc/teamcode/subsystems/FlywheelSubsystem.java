@@ -16,12 +16,12 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     private final MotorGroup launcherMotorGroup;
 
-    private final double kP = 40.0;
+    private final double kP = 50.0;
     private final double kI = 0.0;
     private final double kD = 0.0;
 
-    private final double kS = 94.10781446;
-    private final double kV = 0.697868784;
+    private final double kS = 76.73010381;
+    private final double kV = 0.758362168;
 
     private static final double ENCODER_RESOLUTION = 28; // counts per rotation
 
@@ -36,12 +36,13 @@ public class FlywheelSubsystem extends SubsystemBase {
         topLauncherMotor = new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
         bottomLauncherMotor =  new Motor(hardwareMap, RobotConstants.BOTTOM_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
         topLauncherMotor.setInverted(true);
-        launcherMotorGroup = new MotorGroup(topLauncherMotor, bottomLauncherMotor);
+        topLauncherMotor.setBuffer(1.0);
+        bottomLauncherMotor.setBuffer(1.0);
 
+        launcherMotorGroup = new MotorGroup(topLauncherMotor, bottomLauncherMotor);
         launcherMotorGroup.setRunMode(Motor.RunMode.VelocityControl);
         setFeedforwardCoefficients(kS, kV);
         setPIDCoefficients(kP, kI, kD);
-        launcherMotorGroup.setBuffer(1.0);
 
         FtcDashboard dashboard = FtcDashboard.getInstance();
         dashboardTelemetry = dashboard.getTelemetry();
