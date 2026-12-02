@@ -143,6 +143,10 @@ public class GeneralAuto extends CommandOpMode {
 
     private static final long INTAKE_MAX_TIME = 5000;
 
+    // How long to wait after moving away from a flower before we lift-up the flower extractor.
+    // This is to avoid lifting while we're still under the flower. Assume 500ms is enough?
+    private static final long FLOWER_LIFT_DELAY = 500;
+
     private static final long TAG_WAIT_TIME = 1000;
 
     private static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
@@ -285,48 +289,35 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command getShootFarToFarFlowerIntakeToScanCommand() {
-        return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake),
-                        new FollowPathCommand(follower, shootFarToFarFlowerIntakePath),
-                        new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, farFlowerToScanPath)
+    private Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath) {
+        return new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                        new ParallelCommandGroup(
+                                new FollowPathCommand(follower, toFlowerPath),
+                                new IntakeCommand(intake, transfer, INTAKE_POWER)
+                        ).withTimeout(INTAKE_MAX_TIME),
+                        new FollowPathCommand(follower, leaveFlowerPath)
+                ),
+                // Flower intake only stays down for INTAKE_MAX_TIME + FLOWER_LIFT_DELAY seconds so
+                // we only keep it down during intake and lift it up as we start driving
+                new FlowerIntakeCommand(flowerIntake).withTimeout(INTAKE_MAX_TIME + FLOWER_LIFT_DELAY)
         );
+    }
+
+    private Command getShootFarToFarFlowerIntakeToScanCommand() {
+        return flowerIntakeCycle(shootFarToFarFlowerIntakePath, farFlowerToScanPath);
     }
 
     private Command getShootFarToCloseFlowerIntakeToShootCloseCommand() {
-        return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake),
-                        new FollowPathCommand(follower, shootFarToCloseFlowerIntakePath),
-                        new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, closeFlowerToShootClosePath)
-        );
+        return flowerIntakeCycle(shootFarToCloseFlowerIntakePath, closeFlowerToShootClosePath);
     }
 
     private Command getShootCloseToCloseFlowerIntakeToShootCloseCommand() {
-        return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake),
-                        new FollowPathCommand(follower, shootCloseToCloseFlowerIntakePath),
-                        new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, closeFlowerToShootClosePath)
-        );
+        return flowerIntakeCycle(shootCloseToCloseFlowerIntakePath, closeFlowerToShootClosePath);
     }
 
     private Command getShootCloseToFarFlowerIntakeToShootFarCommand() {
-        return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new FlowerIntakeCommand(flowerIntake),
-                        new FollowPathCommand(follower, shootCloseToFarFlowerIntakePath),
-                        new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
-                new FollowPathCommand(follower, farFlowerToScanPath)
-        );
+        return flowerIntakeCycle(shootCloseToFarFlowerIntakePath, farFlowerToScanPath);
     }
 
     private Command switchSides() {
