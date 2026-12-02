@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
 public class GateSubsystem extends SubsystemBase {
     private final ServoEx gateServo;
 
-    private static final double STOP_POSITION = 0;
-    private static final double FEED_POSITION = -1.0;
+    private static final double STOP_POSITION = 1.0;
+    private static final double FEED_POSITION = 0.0;
 
     public GateSubsystem(final HardwareMap hardwareMap) {
         gateServo = new ServoEx(hardwareMap, RobotConstants.GATE_SERVO_NAME);
