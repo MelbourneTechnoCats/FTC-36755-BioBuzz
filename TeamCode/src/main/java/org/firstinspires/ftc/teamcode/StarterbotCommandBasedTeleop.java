@@ -218,6 +218,10 @@ public class StarterbotCommandBasedTeleop extends CommandOpMode {
         telemetry.addData("Close Shooter speed (Dpad Up and Down)", shootSpeedClose);
         telemetry.addData("Far Shooter speed (Dpad Left and Right)", shootSpeedFar);
 
+        telemetry.addData("Intake current (A)", intake.getCurrent());
+        telemetry.addData("Transfer current (A)", transfer.getCurrent());
+        telemetry.addData("Top+bottom flywheel current (A)", transfer.getCurrent());
+
         telemetry.update();
     }
 }

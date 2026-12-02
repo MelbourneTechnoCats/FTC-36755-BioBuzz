@@ -4,15 +4,17 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 public class FlywheelSubsystem extends SubsystemBase {
-    private final Motor topLauncherMotor;
+    private final MotorEx topLauncherMotor;
 
-    private final Motor bottomLauncherMotor;
+    private final MotorEx bottomLauncherMotor;
 
     private final MotorGroup launcherMotorGroup;
 
@@ -33,8 +35,8 @@ public class FlywheelSubsystem extends SubsystemBase {
     private final Telemetry dashboardTelemetry;
 
     public FlywheelSubsystem(final HardwareMap hardwareMap) {
-        topLauncherMotor = new Motor(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
-        bottomLauncherMotor =  new Motor(hardwareMap, RobotConstants.BOTTOM_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
+        topLauncherMotor = new MotorEx(hardwareMap, RobotConstants.TOP_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
+        bottomLauncherMotor =  new MotorEx(hardwareMap, RobotConstants.BOTTOM_LAUNCHER_MOTOR_NAME, ENCODER_RESOLUTION, MAX_RPM);
         topLauncherMotor.setInverted(true);
         topLauncherMotor.setBuffer(1.0);
         bottomLauncherMotor.setBuffer(1.0);
@@ -83,5 +85,9 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     public double getPower() {
         return topLauncherMotor.get();
+    }
+
+    public double getCurrent() {
+        return topLauncherMotor.getCurrent(CurrentUnit.AMPS) + bottomLauncherMotor.getCurrent(CurrentUnit.AMPS);
     }
 }
