@@ -38,7 +38,7 @@ public class GeneralAuto extends CommandOpMode {
 
     private GamepadEx driverGamepad;
 
-    private Follower follower;
+    protected Follower follower;
     private FlywheelSubsystem flywheel;
     private IntakeSubsystem intake;
     private TransferSubsystem transfer;
@@ -48,7 +48,7 @@ public class GeneralAuto extends CommandOpMode {
 
     private LimelightSubsystem limelight;
 
-    private Pose startingPose = new Pose(
+    protected Pose startingPose = new Pose(
             60, 12, Math.toRadians(270)
     );
 
@@ -70,7 +70,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
 
-    private Pose shootPoseFar = new Pose(
+    protected Pose shootPoseFar = new Pose(
             60, 144 - 23, Math.toRadians(90)
     );
 
@@ -160,9 +160,9 @@ public class GeneralAuto extends CommandOpMode {
 
     private Pose parkPose;
 
-    private boolean atFar = false;
+    protected boolean atFar = false;
 
-    private List<Integer> closeTagIds, farTagIds;
+    protected List<Integer> closeTagIds, farTagIds;
 
     private void setStartingPose() {
         follower.setPose(startingPose);
@@ -239,7 +239,10 @@ public class GeneralAuto extends CommandOpMode {
 
     private ParkSide parkSide = ParkSide.CLOSE;
 
-    private int cycles = 1;
+    protected int cycles = 1;
+
+    // Highest cycle count selectable with Square during init
+    protected int maxCycles = 4;
 
     @Override
     public void initialize_loop() {
@@ -263,25 +266,31 @@ public class GeneralAuto extends CommandOpMode {
         }
 
         if (driverGamepad.wasJustPressed(GamepadKeys.Button.SQUARE)) {
-           cycles = (cycles % 4) + 1;
+           cycles = (cycles % maxCycles) + 1;
         }
 
         telemetry.addData("Alliance is (Press Circle to switch)", alliance);
         telemetry.addData("Park-side is (Press Triangle to switch)", parkSide);
         telemetry.addData("Total Cycles is (Press Square to switch)", cycles);
 
+        handleExtraConfig(driverGamepad);
+
         telemetry.update();
 
     }
 
-    private boolean isTagVisible(List<Integer> ids) {
+    // Hook for subclasses to add their own buttons and telemetry.
+    protected void handleExtraConfig(GamepadEx gamepad) {
+    }
+
+    protected boolean isTagVisible(List<Integer> ids) {
         if (limelight == null)
             return LIMELIGHT_FALLBACK_TAG_VISIBILITY;
         else
             return limelight.isTagVisible(ids);
     }
 
-    private Command getShootCommand() {
+    protected Command getShootCommand() {
         return new ParallelRaceGroup(
                 new ShootCommand(flywheel, transfer, gate, RobotConstants.SHOOT_SPEED_CLOSE),
                 new WaitUntilCommand(flywheel::isTargetVelocityReached).andThen(new WaitCommand(SHOOT_TIME)),
@@ -340,7 +349,7 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command farFlowerCycle() {      // ends at shootPoseFar
+    protected Command farFlowerCycle() {      // ends at shootPoseFar
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         getShootFarToFarFlowerIntakeToScanCommand(),
@@ -376,29 +385,13 @@ public class GeneralAuto extends CommandOpMode {
     }
 
 
-    @Override
-        public void preRun () {
-            // NOTE: this is run the moment Play is pressed
-            setStartingPose();
-
-            Command gardenIntakeCommand =
-                    new ParallelCommandGroup(
-                            new FollowPathCommand(follower, intakePath, true),
-                            new IntakeCommand(intake, transfer, INTAKE_POWER)
-                    ).withTimeout(INTAKE_MAX_TIME);
-
-            closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
-             farTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_FAR_IDS : LimelightSubsystem.RED_FAR_IDS;
-
-
-
-            parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(13, 96, 0) : new Pose(13, 120, 0);
-            parkPathTip = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
-            if (parkSide == ParkSide.CLOSE) {
-                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
-            } else {
-                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(shootPoseClose, parkPose);
-            }
+    // Builds the auto sequence (without parking).
+    protected SequentialCommandGroup buildAuto() {
+        Command gardenIntakeCommand =
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, intakePath, true),
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
+                ).withTimeout(INTAKE_MAX_TIME);
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
                 new FollowPathCommand(follower, shootPath, true),
@@ -409,8 +402,27 @@ public class GeneralAuto extends CommandOpMode {
                 scanAndShoot(false)); // cycle 2: garden
         if (cycles >= 3) auto.addCommands(farFlowerCycle());   // cycle 3: far flower
         if (cycles >= 4) auto.addCommands(closeFlowerCycle()); // cycle 4: close flower
-        auto.addCommands(park(), new InstantCommand(() -> parked = true));
+        return auto;
+    }
 
+    @Override
+        public void preRun () {
+            // NOTE: this is run the moment Play is pressed
+            setStartingPose();
+
+            closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
+            farTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_FAR_IDS : LimelightSubsystem.RED_FAR_IDS;
+
+            parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(13, 96, 0) : new Pose(13, 120, 0);
+            parkPathTip = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
+            if (parkSide == ParkSide.CLOSE) {
+                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
+            } else {
+                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(shootPoseClose, parkPose);
+            }
+
+        SequentialCommandGroup auto = buildAuto();
+        auto.addCommands(park(), new InstantCommand(() -> parked = true));
 
         // Start parking from current post if timer has exceeded PARK_TIME_SECONDS
         parked = false;
@@ -435,8 +447,9 @@ public class GeneralAuto extends CommandOpMode {
         telemetry.addData("Pose", "heading: %.2f deg, X: %.2f in, Y: %.2f in", Math.toDegrees(pose.heading()), pose.x(), pose.y());
         RobotState.updateRobotPose(pose);
 
-        telemetry.addData("Tag visible", limelight.isTagVisible((alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS));
-
+        if (limelight != null) {
+            telemetry.addData("Tag visible", limelight.isTagVisible(atFar ? farTagIds : closeTagIds));
+        }
         telemetry.update();
     }
 }
