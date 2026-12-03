@@ -148,7 +148,7 @@ public class GeneralAuto extends CommandOpMode {
     private static final long MAX_SHOOT_TIME = 5000;
 
     private static final double INTAKE_POWER = 1;
-    private static final long INTAKE_MAX_TIME = 4000;
+    private static final long INTAKE_MAX_TIME = 3500;
 
     // Max time to spend at the garden
     private static final long GARDEN_INTAKE_MAX_TIME = 5000;
@@ -156,7 +156,7 @@ public class GeneralAuto extends CommandOpMode {
     // Estimated time to move servo to exit position so we can leave flower without getting tangled
     private static final long FLOWER_EXIT_DELAY = 200;
 
-    // How long after exiting flower before we fully life up the flower extractor
+    // How long after exiting flower before we fully lift up the flower extractor
     private static final long FLOWER_LIFT_DELAY = 500;
 
     private static final long TAG_WAIT_TIME = 1000;
@@ -319,9 +319,9 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    // The flower extract can get stuck around the flower. Give it FLOWER_EXIT_TIME
+    // The flower extractor can get stuck around the flower. If it's down, give it FLOWER_EXIT_DELAY
     // to be lifted slightly before driving away from the flower. Lift the extractor fully
-    // FLOWER_LIFE_TIME after we start driving away
+    // FLOWER_LIFT_DELAY after we start driving away
     private Command leaveFlower(Command driveAway) {
         return new SequentialCommandGroup(
                 new ConditionalCommand(
@@ -430,7 +430,7 @@ public class GeneralAuto extends CommandOpMode {
 
     // Builds the auto sequence (without parking).
     protected SequentialCommandGroup buildAuto() {
-        // Drive to the garden and rock back and forth twice while intaking. The intake runs until
+        // Drive to the garden and rock back and forth once while intaking. The intake runs until
         // the moves finish (or GARDEN_INTAKE_MAX_TIME, as a safety limit).
         Command gardenIntakeCommand =
                 new ParallelDeadlineGroup(
