@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -62,6 +63,10 @@ public class GeneralAuto extends CommandOpMode {
 
     private Pose gardenPose = new Pose(
             9, 13, Math.toRadians(270)
+    );
+
+    private Pose gardenRunupPose = new Pose(
+            9, 18, Math.toRadians(270)
     );
 
     private Pose farFlowerPose = new Pose(
@@ -119,6 +124,9 @@ public class GeneralAuto extends CommandOpMode {
     private Path shootClose2ParkPath;
     private Path shootClose2FarFlowerPath;
 
+    private Path garden2GardenRunupPath;
+    private Path gardenRunup2GardenPath;
+
     // Far paths
     private Path shootFar2FarFlowerPath;
     private Path farFlower2ShootFarPath;
@@ -137,6 +145,9 @@ public class GeneralAuto extends CommandOpMode {
 
     private static final double INTAKE_POWER = 1;
     private static final long INTAKE_MAX_TIME = 5000;
+
+    // Max time to spend at the garden
+    private static final long GARDEN_INTAKE_MAX_TIME = 5000;
 
     // How long to wait after moving away from a flower before we lift-up the flower extractor.
     // This is to avoid lifting while we're still under the flower. Assume 500ms is enough?
@@ -225,6 +236,8 @@ public class GeneralAuto extends CommandOpMode {
         shootFarToShootClosePath = Paths.curve(shootPoseFar, shootPoseClosetoShootPoseFarMidPose, shootPoseClose).linear(shootPoseFar, shootPoseClose);
         shootClose2CloseFlowerPath = Paths.line(shootPoseClose, closeFlowerPose).linear(shootPoseClose, closeFlowerPose);
         closeFlower2ShootClosePath = Paths.line(closeFlowerPose, shootPoseClose).linear(closeFlowerPose, shootPoseClose);
+        garden2GardenRunupPath = Paths.line(gardenPose, gardenRunupPose).linear(gardenPose, gardenRunupPose);
+        gardenRunup2GardenPath = Paths.line(gardenRunupPose, gardenPose).linear(gardenRunupPose, gardenPose);
     }
 
     private Alliance alliance = Alliance.BLUE;
@@ -378,11 +391,19 @@ public class GeneralAuto extends CommandOpMode {
 
     // Builds the auto sequence (without parking).
     protected SequentialCommandGroup buildAuto() {
+        // Drive to the garden and rock back and forth twice while intaking. The intake runs until
+        // the moves finish (or GARDEN_INTAKE_MAX_TIME, as a safety limit).
         Command gardenIntakeCommand =
-                new ParallelCommandGroup(
-                        new FollowPathCommand(follower, shootClose2GardenPath, true),
+                new ParallelDeadlineGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, shootClose2GardenPath, true),
+                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
+                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
+                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
+                                new FollowPathCommand(follower, gardenRunup2GardenPath, true)
+                        ),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME);
+                ).withTimeout(GARDEN_INTAKE_MAX_TIME);
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
                 new FollowPathCommand(follower, start2ShootClosePath, true),
