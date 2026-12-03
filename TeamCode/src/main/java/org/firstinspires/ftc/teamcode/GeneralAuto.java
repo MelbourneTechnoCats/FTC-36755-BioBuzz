@@ -56,22 +56,30 @@ public class GeneralAuto extends CommandOpMode {
             60, 23, Math.toRadians(90 + 180)
     );
 
-    private Pose intakeMidPose = new Pose(
-            11, 64, Math.toRadians(90 + 180)
+    protected Pose shootPoseFar = new Pose(
+            60, 144 - 23, Math.toRadians(90)
     );
 
-    private Pose intakePose = new Pose(
+    private Pose gardenPose = new Pose(
             9, 13, Math.toRadians(270)
     );
 
+    private Pose farFlowerPose = new Pose(
+            48, 144 - 19, Math.toRadians(90)
+    );
+
+    private Pose closeFlowerPose = new Pose(
+            19, 48, Math.toRadians(180)
+    );
+
+    private Pose parkPose;
+
+    private Pose gardenMidPose = new Pose(
+            11, 64, Math.toRadians(90 + 180)
+    );
 
     private Pose shootPoseClosetoShootPoseFarMidPose = new Pose(
             -18, 60, 0
-    );
-
-
-    protected Pose shootPoseFar = new Pose(
-            60, 144 - 23, Math.toRadians(90)
     );
 
     private Pose shootFarToParkMidPose = new Pose(
@@ -84,10 +92,6 @@ public class GeneralAuto extends CommandOpMode {
 
     private Pose shootCloseToParkFarMidPose2 = new Pose(
             36, 119, 0
-    );
-
-    private Pose farFlowerIntakePose = new Pose(
-            48, 144 - 19, Math.toRadians(90)
     );
 
     private Pose shootPoseFarToCloseFlowerIntakeMidPose1 = new Pose(
@@ -106,41 +110,32 @@ public class GeneralAuto extends CommandOpMode {
             48, 120, Math.toRadians(90)
     );
 
-    private Pose closeFlowerIntakePose = new Pose(
-            19, 48, Math.toRadians(180)
-    );
+    // Close paths
+    private Path start2ShootClosePath;
+    private Path shootClose2GardenPath;
+    private Path garden2ShootClosePath;
+    private Path shootClose2CloseFlowerPath;
+    private Path closeFlower2ShootClosePath;
+    private Path shootClose2ParkPath;
+    private Path shootClose2FarFlowerPath;
 
-    private Path shootPath;
+    // Far paths
+    private Path shootFar2FarFlowerPath;
+    private Path farFlower2ShootFarPath;
+    private Path shootFar2ParkPath;
+    private Path shootFar2CloseFlowerPath;
 
-    private Path intakePath;
-
-    private Path shootCloseToShootFarPath;
-
-    private Path parkPathTip;
-
-    private Path parkPathNoTip;
-
-    private Path gardenToScanPath;
-
-    private Path shootFarToFarFlowerIntakePath;
-
-    private Path farFlowerToScanPath;
-
+    // Switch sides
     private Path shootFarToShootClosePath;
+    private Path shootClose2ShootFarPath;
 
-    private Path shootCloseToCloseFlowerIntakePath;
-
-    private Path shootFarToCloseFlowerIntakePath;
-
-    private Path shootCloseToFarFlowerIntakePath;
-
-    private Path closeFlowerToShootClosePath;
-
+    // Time to wait for shooting to finish once flywheel is up to speed
     private static final long SHOOT_TIME = 1000;
+
+    // Timeout for shooting so we don't wait forever
     private static final long MAX_SHOOT_TIME = 5000;
 
     private static final double INTAKE_POWER = 1;
-
     private static final long INTAKE_MAX_TIME = 5000;
 
     // How long to wait after moving away from a flower before we lift-up the flower extractor.
@@ -158,7 +153,6 @@ public class GeneralAuto extends CommandOpMode {
 
     private boolean parked = false;
 
-    private Pose parkPose;
 
     protected boolean atFar = false;
 
@@ -218,25 +212,22 @@ public class GeneralAuto extends CommandOpMode {
 
         }
 
-        shootPath = Paths.line(startingPose, shootPoseClose).linear(startingPose, shootPoseClose);
-        intakePath = Paths.curve(shootPoseClose, intakeMidPose, intakePose).linear(shootPoseClose, intakePose);
-        gardenToScanPath = Paths.line(intakePose, shootPoseClose).linear(intakePose, shootPoseClose);
-        shootCloseToShootFarPath = Paths.curve(shootPoseClose, shootPoseClosetoShootPoseFarMidPose, shootPoseFar).linear(shootPoseClose, shootPoseFar);
-        shootFarToFarFlowerIntakePath = Paths.line(shootPoseFar, farFlowerIntakePose).linear(shootPoseFar, farFlowerIntakePose);
-        farFlowerToScanPath = Paths.line(farFlowerIntakePose, shootPoseFar).linear(farFlowerIntakePose, shootPoseFar);
-        shootFarToCloseFlowerIntakePath = Paths.curve(shootPoseFar, shootPoseFarToCloseFlowerIntakeMidPose1, shootPoseFarToCloseFlowerIntakeMidPose2, closeFlowerIntakePose)
-                .linear(shootPoseFar, closeFlowerIntakePose);
-        shootCloseToFarFlowerIntakePath = Paths.curve(shootPoseClose, shootPoseCloseToFarFlowerIntakeMidPose1, shootPoseCloseToFarFlowerIntakeMidPose2, farFlowerIntakePose)
-                .linear(shootPoseClose, farFlowerIntakePose);
+        start2ShootClosePath = Paths.line(startingPose, shootPoseClose).linear(startingPose, shootPoseClose);
+        shootClose2GardenPath = Paths.curve(shootPoseClose, gardenMidPose, gardenPose).linear(shootPoseClose, gardenPose);
+        garden2ShootClosePath = Paths.line(gardenPose, shootPoseClose).linear(gardenPose, shootPoseClose);
+        shootClose2ShootFarPath = Paths.curve(shootPoseClose, shootPoseClosetoShootPoseFarMidPose, shootPoseFar).linear(shootPoseClose, shootPoseFar);
+        shootFar2FarFlowerPath = Paths.line(shootPoseFar, farFlowerPose).linear(shootPoseFar, farFlowerPose);
+        farFlower2ShootFarPath = Paths.line(farFlowerPose, shootPoseFar).linear(farFlowerPose, shootPoseFar);
+        shootFar2CloseFlowerPath = Paths.curve(shootPoseFar, shootPoseFarToCloseFlowerIntakeMidPose1, shootPoseFarToCloseFlowerIntakeMidPose2, closeFlowerPose)
+                .linear(shootPoseFar, closeFlowerPose);
+        shootClose2FarFlowerPath = Paths.curve(shootPoseClose, shootPoseCloseToFarFlowerIntakeMidPose1, shootPoseCloseToFarFlowerIntakeMidPose2, farFlowerPose)
+                .linear(shootPoseClose, farFlowerPose);
         shootFarToShootClosePath = Paths.curve(shootPoseFar, shootPoseClosetoShootPoseFarMidPose, shootPoseClose).linear(shootPoseFar, shootPoseClose);
-        shootCloseToCloseFlowerIntakePath = Paths.line(shootPoseClose, closeFlowerIntakePose).linear(shootPoseClose, closeFlowerIntakePose);
-        closeFlowerToShootClosePath = Paths.line(closeFlowerIntakePose, shootPoseClose).linear(closeFlowerIntakePose, shootPoseClose);
-
-
+        shootClose2CloseFlowerPath = Paths.line(shootPoseClose, closeFlowerPose).linear(shootPoseClose, closeFlowerPose);
+        closeFlower2ShootClosePath = Paths.line(closeFlowerPose, shootPoseClose).linear(closeFlowerPose, shootPoseClose);
     }
 
     private Alliance alliance = Alliance.BLUE;
-
     private ParkSide parkSide = ParkSide.CLOSE;
 
     protected int cycles = 1;
@@ -314,26 +305,26 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command getShootFarToFarFlowerIntakeToScanCommand() {
-        return flowerIntakeCycle(shootFarToFarFlowerIntakePath, farFlowerToScanPath);
+        return flowerIntakeCycle(shootFar2FarFlowerPath, farFlower2ShootFarPath);
     }
 
     private Command getShootFarToCloseFlowerIntakeToShootCloseCommand() {
-        return flowerIntakeCycle(shootFarToCloseFlowerIntakePath, closeFlowerToShootClosePath);
+        return flowerIntakeCycle(shootFar2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
     private Command getShootCloseToCloseFlowerIntakeToShootCloseCommand() {
-        return flowerIntakeCycle(shootCloseToCloseFlowerIntakePath, closeFlowerToShootClosePath);
+        return flowerIntakeCycle(shootClose2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
     private Command getShootCloseToFarFlowerIntakeToShootFarCommand() {
-        return flowerIntakeCycle(shootCloseToFarFlowerIntakePath, farFlowerToScanPath);
+        return flowerIntakeCycle(shootClose2FarFlowerPath, farFlower2ShootFarPath);
     }
 
     private Command switchSides() {
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         new FollowPathCommand(follower, shootFarToShootClosePath),
-                        new FollowPathCommand(follower, shootCloseToShootFarPath),
+                        new FollowPathCommand(follower, shootClose2ShootFarPath),
                         () -> atFar),
                 new InstantCommand(() -> atFar = !atFar)
         );
@@ -371,8 +362,8 @@ public class GeneralAuto extends CommandOpMode {
 
     private Command park() {
         return new ConditionalCommand(
-                new FollowPathCommand(follower, parkPathTip),
-                new FollowPathCommand(follower, parkPathNoTip),
+                new FollowPathCommand(follower, shootFar2ParkPath),
+                new FollowPathCommand(follower, shootClose2ParkPath),
                 () -> atFar);
     }
 
@@ -389,16 +380,16 @@ public class GeneralAuto extends CommandOpMode {
     protected SequentialCommandGroup buildAuto() {
         Command gardenIntakeCommand =
                 new ParallelCommandGroup(
-                        new FollowPathCommand(follower, intakePath, true),
+                        new FollowPathCommand(follower, shootClose2GardenPath, true),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
                 ).withTimeout(INTAKE_MAX_TIME);
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
-                new FollowPathCommand(follower, shootPath, true),
+                new FollowPathCommand(follower, start2ShootClosePath, true),
                 getShootCommand()                                   // cycle 1: preload
         );
         if (cycles >= 2) auto.addCommands(gardenIntakeCommand,
-                new FollowPathCommand(follower, gardenToScanPath),
+                new FollowPathCommand(follower, garden2ShootClosePath),
                 scanAndShoot(false)); // cycle 2: garden
         if (cycles >= 3) auto.addCommands(farFlowerCycle());   // cycle 3: far flower
         if (cycles >= 4) auto.addCommands(closeFlowerCycle()); // cycle 4: close flower
@@ -413,12 +404,12 @@ public class GeneralAuto extends CommandOpMode {
             closeTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_CLOSE_IDS : LimelightSubsystem.RED_CLOSE_IDS;
             farTagIds = (alliance == Alliance.BLUE) ? LimelightSubsystem.BLUE_FAR_IDS : LimelightSubsystem.RED_FAR_IDS;
 
-            parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(13, 96, 0) : new Pose(13, 120, 0);
-            parkPathTip = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
+            parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(16, 96, 0) : new Pose(16, 120, 0);
+            shootFar2ParkPath = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
             if (parkSide == ParkSide.CLOSE) {
-                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
+                shootClose2ParkPath = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
             } else {
-                parkPathNoTip = Paths.curve(shootPoseClose, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(shootPoseClose, parkPose);
+                shootClose2ParkPath = Paths.curve(shootPoseClose, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(shootPoseClose, parkPose);
             }
 
         SequentialCommandGroup auto = buildAuto();

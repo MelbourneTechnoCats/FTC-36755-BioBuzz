@@ -25,11 +25,11 @@ public class ParkAuto extends CommandOpMode {
     );
 
    private Pose parkPoseFar = new Pose(
-           12, 120, 0
+           15, 120, 0
    );
 
    private Pose parkPoseClose = new Pose(
-           12, 96,0
+           15, 96,0
    );
 
     private Path parkPathClose;
