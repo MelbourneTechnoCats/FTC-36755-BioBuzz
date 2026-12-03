@@ -59,8 +59,10 @@ public class StayFarAuto extends GeneralAuto {
                         () -> isTagVisible(farTagIds)),
                 getShootCommand()                                    // cycle 1: preload
         );
-        // Get the far flower and shoot it before parking
-        if (cycles >= 2) auto.addCommands(farFlowerCycle());       // cycle 2: far flower
+
+        if (cycles >= 2) auto.addCommands(
+                getShootFarToFarFlowerIntakeToScanCommand(),
+                getShootCommand());                                  // cycle 2: far flower
         return auto;
     }
 }
