@@ -148,7 +148,9 @@ public class GeneralAuto extends CommandOpMode {
     private static final long MAX_SHOOT_TIME = 5000;
 
     private static final double INTAKE_POWER = 1;
-    private static final long INTAKE_MAX_TIME = 3500;
+
+    // Max time spent at a flower, counted from when we arrive at it
+    private static final long INTAKE_MAX_TIME = 2000;
 
     // Max time to spend at the garden
     private static final long GARDEN_INTAKE_MAX_TIME = 5000;
@@ -310,13 +312,24 @@ public class GeneralAuto extends CommandOpMode {
 
     private Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath) {
         return new SequentialCommandGroup(
-                new ParallelCommandGroup(
+                new ParallelDeadlineGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, toFlowerPath),
+                                new WaitCommand(INTAKE_MAX_TIME)
+                        ),
                         new FlowerIntakeCommand(flowerIntake, true),
-                        new FollowPathCommand(follower, toFlowerPath),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
+                ),
+                spinUpFlywheel(),
                 leaveFlower(new FollowPathCommand(follower, leaveFlowerPath))
         );
+    }
+
+    // Start the flywheel on the way to a shooting spot so we can shoot sooner
+    private Command spinUpFlywheel() {
+        return new InstantCommand(() -> {
+            if (flywheel != null) flywheel.run(RobotConstants.SHOOT_SPEED_CLOSE);
+        });
     }
 
     // The flower extractor can get stuck around the flower. If it's down, give it FLOWER_EXIT_DELAY
@@ -443,10 +456,11 @@ public class GeneralAuto extends CommandOpMode {
                 ).withTimeout(GARDEN_INTAKE_MAX_TIME);
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
+                spinUpFlywheel(),
                 new FollowPathCommand(follower, start2ShootClosePath, true),
                 getShootCommand()                                   // cycle 1: preload
         );
-        if (cycles >= 2) auto.addCommands(gardenIntakeCommand, gardenToShoot()); // cycle 2: garden
+        if (cycles >= 2) auto.addCommands(gardenIntakeCommand, spinUpFlywheel(), gardenToShoot()); // cycle 2: garden
         if (cycles >= 3) auto.addCommands(farFlowerCycle());   // cycle 3: far flower
         if (cycles >= 4) auto.addCommands(closeFlowerCycle()); // cycle 4: close flower
         return auto;
@@ -478,7 +492,10 @@ public class GeneralAuto extends CommandOpMode {
                 new ConditionalCommand(
                         new InstantCommand(),
                         // Out of time: we may be at a flower, so leave it safely and drive to park
-                        leaveFlower(parkFromCurrentPose()),
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> { if (flywheel != null) flywheel.run(0); }),
+                                leaveFlower(parkFromCurrentPose())
+                        ),
                         () -> parked)
         ));
     }
