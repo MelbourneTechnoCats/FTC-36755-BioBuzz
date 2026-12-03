@@ -25,6 +25,6 @@ public class RobotConstants {
     public static final double SHOOT_SPEED_CLOSE = 650;
     //TODO Tune after shooter is finished
 
-    public static final double SHOOT_SPEED_FAR = 600;
+    public static final double SHOOT_SPEED_FAR = 715;
     //TODO Tune after shooter is finished
 }

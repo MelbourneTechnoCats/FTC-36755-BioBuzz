@@ -58,7 +58,7 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     protected Pose shootPoseFar = new Pose(
-            60, 144 - 23, Math.toRadians(90)
+            64, 144 - 23, Math.toRadians(90)
     );
 
     private Pose gardenPose = new Pose(
@@ -70,11 +70,11 @@ public class GeneralAuto extends CommandOpMode {
     );
 
     private Pose farFlowerPose = new Pose(
-            48, 144 - 19, Math.toRadians(90)
+            55, 144 - 14, Math.toRadians(90)
     );
 
     private Pose closeFlowerPose = new Pose(
-            19, 48, Math.toRadians(180)
+            14, 52, Math.toRadians(180)
     );
 
     private Pose parkPose;
@@ -115,6 +115,10 @@ public class GeneralAuto extends CommandOpMode {
             48, 120, Math.toRadians(90)
     );
 
+    private Pose shootPoseFarToFarFlowerMidPose = new Pose(
+            48, 120, Math.toRadians(90)
+    );
+
     // Close paths
     private Path start2ShootClosePath;
     private Path shootClose2GardenPath;
@@ -138,13 +142,13 @@ public class GeneralAuto extends CommandOpMode {
     private Path shootClose2ShootFarPath;
 
     // Time to wait for shooting to finish once flywheel is up to speed
-    private static final long SHOOT_TIME = 1000;
+    private static final long SHOOT_TIME = 1300;
 
     // Timeout for shooting so we don't wait forever
     private static final long MAX_SHOOT_TIME = 5000;
 
     private static final double INTAKE_POWER = 1;
-    private static final long INTAKE_MAX_TIME = 5000;
+    private static final long INTAKE_MAX_TIME = 4000;
 
     // Max time to spend at the garden
     private static final long GARDEN_INTAKE_MAX_TIME = 5000;
@@ -153,7 +157,7 @@ public class GeneralAuto extends CommandOpMode {
     // This is to avoid lifting while we're still under the flower. Assume 500ms is enough?
     private static final long FLOWER_LIFT_DELAY = 500;
 
-    private static final long TAG_WAIT_TIME = 1000;
+    private static final long TAG_WAIT_TIME = 500;
 
     private static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
 
@@ -227,7 +231,7 @@ public class GeneralAuto extends CommandOpMode {
         shootClose2GardenPath = Paths.curve(shootPoseClose, gardenMidPose, gardenPose).linear(shootPoseClose, gardenPose);
         garden2ShootClosePath = Paths.line(gardenPose, shootPoseClose).linear(gardenPose, shootPoseClose);
         shootClose2ShootFarPath = Paths.curve(shootPoseClose, shootPoseClosetoShootPoseFarMidPose, shootPoseFar).linear(shootPoseClose, shootPoseFar);
-        shootFar2FarFlowerPath = Paths.line(shootPoseFar, farFlowerPose).linear(shootPoseFar, farFlowerPose);
+        shootFar2FarFlowerPath = Paths.curve(shootPoseFar, shootPoseFarToFarFlowerMidPose, farFlowerPose).linear(shootPoseFar, farFlowerPose);
         farFlower2ShootFarPath = Paths.line(farFlowerPose, shootPoseFar).linear(farFlowerPose, shootPoseFar);
         shootFar2CloseFlowerPath = Paths.curve(shootPoseFar, shootPoseFarToCloseFlowerIntakeMidPose1, shootPoseFarToCloseFlowerIntakeMidPose2, closeFlowerPose)
                 .linear(shootPoseFar, closeFlowerPose);
@@ -397,8 +401,6 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelDeadlineGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, shootClose2GardenPath, true),
-                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
-                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
                                 new FollowPathCommand(follower, garden2GardenRunupPath, true),
                                 new FollowPathCommand(follower, gardenRunup2GardenPath, true)
                         ),
