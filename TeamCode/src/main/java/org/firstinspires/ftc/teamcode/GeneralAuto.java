@@ -249,7 +249,7 @@ public class GeneralAuto extends CommandOpMode {
     private Alliance alliance = Alliance.BLUE;
     private ParkSide parkSide = ParkSide.CLOSE;
 
-    protected int cycles = 1;
+    protected int cycles = 4;
 
     // Highest cycle count selectable with Square during init
     protected int maxCycles = 4;
@@ -402,10 +402,20 @@ public class GeneralAuto extends CommandOpMode {
                 () -> atFar);
     }
 
+    private Path closeParkPath(Pose from) {
+        if (parkSide == ParkSide.CLOSE) {
+            return Paths.curve(from, shootCloseToParkMidPose, parkPose).linear(from, parkPose);
+        } else {
+            return Paths.curve(from, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(from, parkPose);
+        }
+    }
+
     private Command parkFromCurrentPose() {
         return new DeferredCommand(() -> {
             Pose currentPose = follower.pose();
-            Path path = Paths.line(currentPose, parkPose).linear(currentPose, parkPose);
+            Path path = (currentPose.y() < shootCloseToParkMidPose.y())
+                    ? closeParkPath(currentPose)
+                    : Paths.line(currentPose, parkPose).linear(currentPose, parkPose);
             return new FollowPathCommand(follower, path);
         }, null);
     }
@@ -452,11 +462,7 @@ public class GeneralAuto extends CommandOpMode {
 
             parkPose = (parkSide == ParkSide.CLOSE) ? new Pose(16, 96, 0) : new Pose(16, 120, 0);
             shootFar2ParkPath = Paths.curve(shootPoseFar, shootFarToParkMidPose, parkPose).linear(shootPoseFar, parkPose);
-            if (parkSide == ParkSide.CLOSE) {
-                shootClose2ParkPath = Paths.curve(shootPoseClose, shootCloseToParkMidPose, parkPose).linear(shootPoseClose, parkPose);
-            } else {
-                shootClose2ParkPath = Paths.curve(shootPoseClose, shootCloseToParkMidPose, shootCloseToParkFarMidPose2, parkPose).linear(shootPoseClose, parkPose);
-            }
+            shootClose2ParkPath = closeParkPath(shootPoseClose);
 
         SequentialCommandGroup auto = buildAuto();
         auto.addCommands(park(), new InstantCommand(() -> parked = true));
