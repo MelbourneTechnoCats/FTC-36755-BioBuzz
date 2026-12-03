@@ -22,8 +22,8 @@ public class StayFarAuto extends GeneralAuto {
     // Time to wait after seeing the far tag before we shoot (giving the hive time to finish the tip)
     private static final long TAG_SEEN_DELAY_MS = 2000;
 
-    // The max time the robot will wait for far tag to appear. It'll shoot or move to near side to shoot
-    // depending on whether tag is seen or this time is reached
+    // The max time the robot will wait at the far shooting spot for the far tag to appear. If the tag
+    // is seen it waits TAG_SEEN_DELAY_MS and then shoots; if this time is reached first it shoots straight away
     private int tagWaitSeconds = 15;
 
     public StayFarAuto() {
