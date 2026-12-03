@@ -157,7 +157,10 @@ public class GeneralAuto extends CommandOpMode {
     // This is to avoid lifting while we're still under the flower. Assume 500ms is enough?
     private static final long FLOWER_LIFT_DELAY = 500;
 
-    private static final long TAG_WAIT_TIME = 500;
+    // How long the flower intake servos take to lift to the drive position (estimate)
+    private static final long FLOWER_LIFT_TIME = 500;
+
+    private static final long TAG_WAIT_TIME = 1000;
 
     private static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
 
@@ -321,7 +324,7 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command getShootFarToFarFlowerIntakeToScanCommand() {
+    protected Command getShootFarToFarFlowerIntakeToScanCommand() {
         return flowerIntakeCycle(shootFar2FarFlowerPath, farFlower2ShootFarPath);
     }
 
@@ -446,7 +449,15 @@ public class GeneralAuto extends CommandOpMode {
                         auto,
                         new WaitUntilCommand(() -> autoTimer.seconds() >= PARK_TIME_SECONDS)
                 ),
-                new ConditionalCommand(new InstantCommand(), parkFromCurrentPose(), () -> parked)
+                new ConditionalCommand(
+                        new InstantCommand(),
+                        // Out of time: lift the flower intake and give the servos time to move before driving to park
+                        new SequentialCommandGroup(
+                                new FlowerIntakeCommand(flowerIntake, false),
+                                new WaitCommand(FLOWER_LIFT_TIME),
+                                parkFromCurrentPose()
+                        ),
+                        () -> parked)
         ));
     }
 
