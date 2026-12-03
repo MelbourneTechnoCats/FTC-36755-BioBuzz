@@ -17,7 +17,12 @@ public class FlowerIntakeSubsystem extends SubsystemBase {
     private final ServoExGroup flowerServoGroup;
 
     private static final double DRIVE_POSITION = 1.0;
+
+    // Position where we can safely move way without the
+    // flower extractor getting tangled with a flower
+    private static final double EXIT_FLOWER_POSITION = 0.1;
     private static final double INTAKE_POSITION = 0.0;
+    private boolean down = false;
 
     public FlowerIntakeSubsystem(final HardwareMap hardwareMap) {
 
@@ -32,9 +37,20 @@ public class FlowerIntakeSubsystem extends SubsystemBase {
 
     public void startFlowerIntake() {
        flowerServoGroup.set(INTAKE_POSITION);
+       down = true;
     }
 
     public void stopFlowerIntake() {
         flowerServoGroup.set(DRIVE_POSITION);
+        down = false;
+    }
+
+    public void exitFlower() {
+        flowerServoGroup.set(EXIT_FLOWER_POSITION);
+        down = true;
+    }
+
+    public boolean isDown() {
+        return down;
     }
 }

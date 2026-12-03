@@ -61,7 +61,7 @@ public class GeneralAuto extends CommandOpMode {
             64, 144 - 23, Math.toRadians(90)
     );
 
-    private Pose gardenPose = new Pose(
+    protected Pose gardenPose = new Pose(
             9, 13, Math.toRadians(270)
     );
 
@@ -111,7 +111,7 @@ public class GeneralAuto extends CommandOpMode {
             -12, 36, Math.toRadians(90)
     );
 
-    private Pose shootPoseCloseToFarFlowerIntakeMidPose2 = new Pose(
+    protected Pose shootPoseCloseToFarFlowerIntakeMidPose2 = new Pose(
             48, 120, Math.toRadians(90)
     );
 
@@ -153,12 +153,11 @@ public class GeneralAuto extends CommandOpMode {
     // Max time to spend at the garden
     private static final long GARDEN_INTAKE_MAX_TIME = 5000;
 
-    // How long to wait after moving away from a flower before we lift-up the flower extractor.
-    // This is to avoid lifting while we're still under the flower. Assume 500ms is enough?
-    private static final long FLOWER_LIFT_DELAY = 500;
+    // Estimated time to move servo to exit position so we can leave flower without getting tangled
+    private static final long FLOWER_EXIT_DELAY = 200;
 
-    // How long the flower intake servos take to lift to the drive position (estimate)
-    private static final long FLOWER_LIFT_TIME = 200;
+    // How long after exiting flower before we fully life up the flower extractor
+    private static final long FLOWER_LIFT_DELAY = 500;
 
     private static final long TAG_WAIT_TIME = 1000;
 
@@ -310,17 +309,33 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     private Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath) {
-        return new ParallelCommandGroup(
-                new SequentialCommandGroup(
-                        new ParallelCommandGroup(
-                                new FollowPathCommand(follower, toFlowerPath),
-                                new IntakeCommand(intake, transfer, INTAKE_POWER)
-                        ).withTimeout(INTAKE_MAX_TIME),
-                        new FollowPathCommand(follower, leaveFlowerPath)
-                ),
-                // Flower intake only stays down for INTAKE_MAX_TIME + FLOWER_LIFT_DELAY seconds so
-                // we only keep it down during intake and lift it up as we start driving
-                new FlowerIntakeCommand(flowerIntake).withTimeout(INTAKE_MAX_TIME + FLOWER_LIFT_DELAY)
+        return new SequentialCommandGroup(
+                new ParallelCommandGroup(
+                        new FlowerIntakeCommand(flowerIntake, true),
+                        new FollowPathCommand(follower, toFlowerPath),
+                        new IntakeCommand(intake, transfer, INTAKE_POWER)
+                ).withTimeout(INTAKE_MAX_TIME),
+                leaveFlower(new FollowPathCommand(follower, leaveFlowerPath))
+        );
+    }
+
+    // The flower extract can get stuck around the flower. Give it FLOWER_EXIT_TIME
+    // to be lifted slightly before driving away from the flower. Lift the extractor fully
+    // FLOWER_LIFE_TIME after we start driving away
+    private Command leaveFlower(Command driveAway) {
+        return new SequentialCommandGroup(
+                new ConditionalCommand(
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> flowerIntake.exitFlower()),
+                                new WaitCommand(FLOWER_EXIT_DELAY)
+                        ),
+                        new InstantCommand(),
+                        () -> flowerIntake != null && flowerIntake.isDown()),
+                new ParallelCommandGroup(
+                        driveAway,
+                        new WaitCommand(FLOWER_LIFT_DELAY)
+                                .andThen(new FlowerIntakeCommand(flowerIntake, false))
+                )
         );
     }
 
@@ -350,7 +365,7 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command scanAndShoot(boolean arrivedAtFar) {
+    protected Command scanAndShoot(boolean arrivedAtFar) {
         List<Integer> tags = arrivedAtFar ? farTagIds : closeTagIds;
         return new SequentialCommandGroup(
                 new InstantCommand(() -> atFar = arrivedAtFar),
@@ -396,6 +411,13 @@ public class GeneralAuto extends CommandOpMode {
     }
 
 
+    protected Command gardenToShoot() {
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, garden2ShootClosePath),
+                scanAndShoot(false)
+        );
+    }
+
     // Builds the auto sequence (without parking).
     protected SequentialCommandGroup buildAuto() {
         // Drive to the garden and rock back and forth twice while intaking. The intake runs until
@@ -414,9 +436,7 @@ public class GeneralAuto extends CommandOpMode {
                 new FollowPathCommand(follower, start2ShootClosePath, true),
                 getShootCommand()                                   // cycle 1: preload
         );
-        if (cycles >= 2) auto.addCommands(gardenIntakeCommand,
-                new FollowPathCommand(follower, garden2ShootClosePath),
-                scanAndShoot(false)); // cycle 2: garden
+        if (cycles >= 2) auto.addCommands(gardenIntakeCommand, gardenToShoot()); // cycle 2: garden
         if (cycles >= 3) auto.addCommands(farFlowerCycle());   // cycle 3: far flower
         if (cycles >= 4) auto.addCommands(closeFlowerCycle()); // cycle 4: close flower
         return auto;
@@ -451,12 +471,8 @@ public class GeneralAuto extends CommandOpMode {
                 ),
                 new ConditionalCommand(
                         new InstantCommand(),
-                        // Out of time: lift the flower intake and give the servos time to move before driving to park
-                        new SequentialCommandGroup(
-                                new FlowerIntakeCommand(flowerIntake, false),
-                                new WaitCommand(FLOWER_LIFT_TIME),
-                                parkFromCurrentPose()
-                        ),
+                        // Out of time: we may be at a flower, so leave it safely and drive to park
+                        leaveFlower(parkFromCurrentPose()),
                         () -> parked)
         ));
     }
