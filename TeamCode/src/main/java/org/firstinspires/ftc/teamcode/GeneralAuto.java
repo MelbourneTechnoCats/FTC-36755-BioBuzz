@@ -158,7 +158,7 @@ public class GeneralAuto extends CommandOpMode {
     private static final long FLOWER_LIFT_DELAY = 500;
 
     // How long the flower intake servos take to lift to the drive position (estimate)
-    private static final long FLOWER_LIFT_TIME = 500;
+    private static final long FLOWER_LIFT_TIME = 200;
 
     private static final long TAG_WAIT_TIME = 1000;
 
