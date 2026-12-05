@@ -149,8 +149,8 @@ public class GeneralAuto extends CommandOpMode {
 
     private static final double INTAKE_POWER = 1;
 
-    // Max time spent at a flower, counted from when we arrive at it
-    private static final long INTAKE_MAX_TIME = 2000;
+    private static final long INTAKE_RUN_TIME = 2000; // running time for the intake after ending up at the spot
+    private static final long INTAKE_MAX_TIME = 4000; // maximum time spent doing intake - in case we end up bashing the perimeter
 
     // Max time to spend at the garden
     private static final long GARDEN_INTAKE_MAX_TIME = 5000;
@@ -315,11 +315,11 @@ public class GeneralAuto extends CommandOpMode {
                 new ParallelDeadlineGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, toFlowerPath),
-                                new WaitCommand(INTAKE_MAX_TIME)
+                                new WaitCommand(INTAKE_RUN_TIME)
                         ),
                         new FlowerIntakeCommand(flowerIntake, true),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ),
+                ).withTimeout(INTAKE_MAX_TIME),
                 spinUpFlywheel(),
                 leaveFlower(new FollowPathCommand(follower, leaveFlowerPath))
         );
