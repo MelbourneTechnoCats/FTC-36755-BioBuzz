@@ -153,7 +153,7 @@ public class GeneralAuto extends CommandOpMode {
     protected static final long INTAKE_MAX_TIME = 4000; // maximum time spent doing intake - in case we end up bashing the perimeter
 
     // Max time to spend at the garden
-    protected static final long GARDEN_INTAKE_MAX_TIME = 5000;
+    protected static final long GARDEN_INTAKE_MAX_TIME = 6000; // used to be 5000 - adjusted by Vinh to ensure we have enough time to roll the pollen in
 
     // Estimated time to move servo to exit position so we can leave flower without getting tangled
     protected static final long FLOWER_EXIT_DELAY = 200;
@@ -454,6 +454,10 @@ public class GeneralAuto extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, shootClose2GardenPath, true),
                                 new FollowPathCommand(follower, garden2GardenRunupPath, true),
+                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
+                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
+//                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
+//                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
                                 new FollowPathCommand(follower, gardenRunup2GardenPath, true)
                         ),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
