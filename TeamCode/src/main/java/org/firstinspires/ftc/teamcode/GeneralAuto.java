@@ -329,7 +329,7 @@ public class GeneralAuto extends CommandOpMode {
     private Command spinUpFlywheel() {
         return new InstantCommand(() -> {
             if (flywheel != null) flywheel.run(RobotConstants.SHOOT_SPEED_CLOSE);
-        });
+        }, flywheel);
     }
 
     // The flower extractor can get stuck around the flower. If it's down, give it FLOWER_EXIT_DELAY
@@ -339,7 +339,7 @@ public class GeneralAuto extends CommandOpMode {
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         new SequentialCommandGroup(
-                                new InstantCommand(() -> flowerIntake.exitFlower()),
+                                new InstantCommand(() -> flowerIntake.exitFlower(), flowerIntake),
                                 new WaitCommand(FLOWER_EXIT_DELAY)
                         ),
                         new InstantCommand(),
