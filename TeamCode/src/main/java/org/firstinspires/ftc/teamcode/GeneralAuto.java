@@ -37,7 +37,7 @@ import java.util.List;
 @Autonomous
 public class GeneralAuto extends CommandOpMode {
 
-    private GamepadEx driverGamepad;
+    protected GamepadEx driverGamepad;
 
     protected Follower follower;
     protected FlywheelSubsystem flywheel;
@@ -47,7 +47,7 @@ public class GeneralAuto extends CommandOpMode {
 
     protected FlowerIntakeSubsystem flowerIntake;
 
-    private LimelightSubsystem limelight;
+    protected LimelightSubsystem limelight;
 
     protected Pose startingPose = new Pose(
             60, 12, Math.toRadians(270)
@@ -65,49 +65,49 @@ public class GeneralAuto extends CommandOpMode {
             9, 13, Math.toRadians(270)
     );
 
-    private Pose gardenRunupPose = new Pose(
+    protected Pose gardenRunupPose = new Pose(
             9, 18, Math.toRadians(270)
     );
 
-    private Pose farFlowerPose = new Pose(
+    protected Pose farFlowerPose = new Pose(
             55, 144 - 14, Math.toRadians(90)
     );
 
-    private Pose closeFlowerPose = new Pose(
+    protected Pose closeFlowerPose = new Pose(
             14, 52, Math.toRadians(180)
     );
 
-    private Pose parkPose;
+    protected Pose parkPose;
 
-    private Pose gardenMidPose = new Pose(
+    protected Pose gardenMidPose = new Pose(
             11, 64, Math.toRadians(90 + 180)
     );
 
-    private Pose shootPoseClosetoShootPoseFarMidPose = new Pose(
+    protected Pose shootPoseClosetoShootPoseFarMidPose = new Pose(
             -18, 60, 0
     );
 
-    private Pose shootFarToParkMidPose = new Pose(
+    protected Pose shootFarToParkMidPose = new Pose(
             36, 110, 0 // control point heading is disregarded anyway
     );
 
-    private Pose shootCloseToParkMidPose = new Pose(
+    protected Pose shootCloseToParkMidPose = new Pose(
             10, 48, 0 // control point heading is disregarded anyway
     );
 
-    private Pose shootCloseToParkFarMidPose2 = new Pose(
+    protected Pose shootCloseToParkFarMidPose2 = new Pose(
             36, 119, 0
     );
 
-    private Pose shootPoseFarToCloseFlowerIntakeMidPose1 = new Pose(
+    protected Pose shootPoseFarToCloseFlowerIntakeMidPose1 = new Pose(
             6, 84, Math.toRadians(180)
     );
 
-    private Pose shootPoseFarToCloseFlowerIntakeMidPose2 = new Pose(
+    protected Pose shootPoseFarToCloseFlowerIntakeMidPose2 = new Pose(
             48, 48, Math.toRadians(180)
     );
 
-    private Pose shootPoseCloseToFarFlowerIntakeMidPose1 = new Pose(
+    protected Pose shootPoseCloseToFarFlowerIntakeMidPose1 = new Pose(
             -12, 36, Math.toRadians(90)
     );
 
@@ -115,37 +115,37 @@ public class GeneralAuto extends CommandOpMode {
             48, 120, Math.toRadians(90)
     );
 
-    private Pose shootPoseFarToFarFlowerMidPose = new Pose(
+    protected Pose shootPoseFarToFarFlowerMidPose = new Pose(
             48, 120, Math.toRadians(90)
     );
 
     // Close paths
-    private Path start2ShootClosePath;
+    protected Path start2ShootClosePath;
     protected Path shootClose2GardenPath;
-    private Path garden2ShootClosePath;
+    protected Path garden2ShootClosePath;
     protected Path shootClose2CloseFlowerPath;
     protected Path closeFlower2ShootClosePath;
-    private Path shootClose2ParkPath;
-    private Path shootClose2FarFlowerPath;
+    protected Path shootClose2ParkPath;
+    protected Path shootClose2FarFlowerPath;
 
     protected Path garden2GardenRunupPath;
     protected Path gardenRunup2GardenPath;
 
     // Far paths
-    private Path shootFar2FarFlowerPath;
-    private Path farFlower2ShootFarPath;
-    private Path shootFar2ParkPath;
-    private Path shootFar2CloseFlowerPath;
+    protected Path shootFar2FarFlowerPath;
+    protected Path farFlower2ShootFarPath;
+    protected Path shootFar2ParkPath;
+    protected Path shootFar2CloseFlowerPath;
 
     // Switch sides
-    private Path shootFarToShootClosePath;
-    private Path shootClose2ShootFarPath;
+    protected Path shootFarToShootClosePath;
+    protected Path shootClose2ShootFarPath;
 
     // Time to wait for shooting to finish once flywheel is up to speed
-    private static final long SHOOT_TIME = 1300;
+    protected static final long SHOOT_TIME = 1300;
 
     // Timeout for shooting so we don't wait forever
-    private static final long MAX_SHOOT_TIME = 5000;
+    protected static final long MAX_SHOOT_TIME = 5000;
 
     protected static final double INTAKE_POWER = 1;
 
@@ -153,31 +153,31 @@ public class GeneralAuto extends CommandOpMode {
     protected static final long INTAKE_MAX_TIME = 4000; // maximum time spent doing intake - in case we end up bashing the perimeter
 
     // Max time to spend at the garden
-    protected static final long GARDEN_INTAKE_MAX_TIME = 5000;
+    protected static final long GARDEN_INTAKE_MAX_TIME = 6000; // used to be 5000 - adjusted by Vinh to ensure we have enough time to roll the pollen in
 
     // Estimated time to move servo to exit position so we can leave flower without getting tangled
-    private static final long FLOWER_EXIT_DELAY = 200;
+    protected static final long FLOWER_EXIT_DELAY = 200;
 
     // How long after exiting flower before we fully lift up the flower extractor
-    private static final long FLOWER_LIFT_DELAY = 500;
+    protected static final long FLOWER_LIFT_DELAY = 500;
 
-    private static final long TAG_WAIT_TIME = 1000;
+    protected static final long TAG_WAIT_TIME = 1000;
 
-    private static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
+    protected static final boolean LIMELIGHT_FALLBACK_TAG_VISIBILITY = true; // only used if Limelight is dead
 
     // When the timer reaches this time, the robot will drive to park regardless of what it is doing
-    private static final double PARK_TIME_SECONDS = 27;
+    protected static final double PARK_TIME_SECONDS = 27;
 
-    private final ElapsedTime autoTimer = new ElapsedTime();
+    protected final ElapsedTime autoTimer = new ElapsedTime();
 
-    private boolean parked = false;
+    protected boolean parked = false;
 
 
     protected boolean atFar = false;
 
     protected List<Integer> closeTagIds, farTagIds;
 
-    private void setStartingPose() {
+    protected void setStartingPose() {
         follower.setPose(startingPose);
         RobotState.updateRobotPose(startingPose); // initialise robot pose to starting pose from auto - in case we do not proceed with starting
     }
@@ -248,8 +248,8 @@ public class GeneralAuto extends CommandOpMode {
         gardenRunup2GardenPath = Paths.line(gardenRunupPose, gardenPose).linear(gardenRunupPose, gardenPose);
     }
 
-    private Alliance alliance = Alliance.BLUE;
-    private ParkSide parkSide = ParkSide.CLOSE;
+    protected Alliance alliance = Alliance.BLUE;
+    protected ParkSide parkSide = ParkSide.CLOSE;
 
     protected int cycles = 4;
 
@@ -310,7 +310,7 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath) {
+    protected Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath, long maxIntakeTime) {
         return new SequentialCommandGroup(
                 new ParallelDeadlineGroup(
                         new SequentialCommandGroup(
@@ -319,10 +319,14 @@ public class GeneralAuto extends CommandOpMode {
                         ),
                         new FlowerIntakeCommand(flowerIntake, true),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)
-                ).withTimeout(INTAKE_MAX_TIME),
+                ).withTimeout(maxIntakeTime),
                 spinUpFlywheel(),
                 leaveFlower(new FollowPathCommand(follower, leaveFlowerPath))
         );
+    }
+
+    protected Command flowerIntakeCycle(Path toFlowerPath, Path leaveFlowerPath) {
+        return flowerIntakeCycle(toFlowerPath, leaveFlowerPath, INTAKE_MAX_TIME);
     }
 
     // Start the flywheel on the way to a shooting spot so we can shoot sooner
@@ -356,7 +360,7 @@ public class GeneralAuto extends CommandOpMode {
         return flowerIntakeCycle(shootFar2FarFlowerPath, farFlower2ShootFarPath);
     }
 
-    private Command getShootFarToCloseFlowerIntakeToShootCloseCommand() {
+    protected Command getShootFarToCloseFlowerIntakeToShootCloseCommand() {
         return flowerIntakeCycle(shootFar2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
@@ -364,11 +368,11 @@ public class GeneralAuto extends CommandOpMode {
         return flowerIntakeCycle(shootClose2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
-    private Command getShootCloseToFarFlowerIntakeToShootFarCommand() {
+    protected Command getShootCloseToFarFlowerIntakeToShootFarCommand() {
         return flowerIntakeCycle(shootClose2FarFlowerPath, farFlower2ShootFarPath);
     }
 
-    private Command switchSides() {
+    protected Command switchSides() {
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         new FollowPathCommand(follower, shootFarToShootClosePath),
@@ -408,14 +412,14 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command park() {
+    protected Command park() {
         return new ConditionalCommand(
                 new FollowPathCommand(follower, shootFar2ParkPath),
                 new FollowPathCommand(follower, shootClose2ParkPath),
                 () -> atFar);
     }
 
-    private Path closeParkPath(Pose from) {
+    protected Path closeParkPath(Pose from) {
         if (parkSide == ParkSide.CLOSE) {
             return Paths.curve(from, shootCloseToParkMidPose, parkPose).linear(from, parkPose);
         } else {
@@ -423,7 +427,7 @@ public class GeneralAuto extends CommandOpMode {
         }
     }
 
-    private Command parkFromCurrentPose() {
+    protected Command parkFromCurrentPose() {
         return new DeferredCommand(() -> {
             Pose currentPose = follower.pose();
             Path path = (currentPose.y() < shootCloseToParkMidPose.y())
@@ -450,6 +454,10 @@ public class GeneralAuto extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, shootClose2GardenPath, true),
                                 new FollowPathCommand(follower, garden2GardenRunupPath, true),
+                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
+                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
+//                                new FollowPathCommand(follower, gardenRunup2GardenPath, true),
+//                                new FollowPathCommand(follower, garden2GardenRunupPath, true),
                                 new FollowPathCommand(follower, gardenRunup2GardenPath, true)
                         ),
                         new IntakeCommand(intake, transfer, INTAKE_POWER)

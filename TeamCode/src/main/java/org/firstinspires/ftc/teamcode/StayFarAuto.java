@@ -27,7 +27,7 @@ public class StayFarAuto extends GeneralAuto {
     private int tagWaitSeconds = 15;
 
     public StayFarAuto() {
-        startingPose = new Pose(60, 132, Math.toRadians(90));
+        startingPose = new Pose(64.40, 135.07, Math.toRadians(90)); /* used to be (60, 132) */
         maxCycles = 2;
     }
 
