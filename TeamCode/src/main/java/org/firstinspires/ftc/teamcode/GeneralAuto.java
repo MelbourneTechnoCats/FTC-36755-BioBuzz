@@ -40,12 +40,12 @@ public class GeneralAuto extends CommandOpMode {
     private GamepadEx driverGamepad;
 
     protected Follower follower;
-    private FlywheelSubsystem flywheel;
-    private IntakeSubsystem intake;
-    private TransferSubsystem transfer;
-    private GateSubsystem gate;
+    protected FlywheelSubsystem flywheel;
+    protected IntakeSubsystem intake;
+    protected TransferSubsystem transfer;
+    protected GateSubsystem gate;
 
-    private FlowerIntakeSubsystem flowerIntake;
+    protected FlowerIntakeSubsystem flowerIntake;
 
     private LimelightSubsystem limelight;
 
@@ -53,7 +53,7 @@ public class GeneralAuto extends CommandOpMode {
             60, 12, Math.toRadians(270)
     );
 
-    private Pose shootPoseClose = new Pose(
+    protected Pose shootPoseClose = new Pose(
             60, 23, Math.toRadians(90 + 180)
     );
 
@@ -121,15 +121,15 @@ public class GeneralAuto extends CommandOpMode {
 
     // Close paths
     private Path start2ShootClosePath;
-    private Path shootClose2GardenPath;
+    protected Path shootClose2GardenPath;
     private Path garden2ShootClosePath;
-    private Path shootClose2CloseFlowerPath;
-    private Path closeFlower2ShootClosePath;
+    protected Path shootClose2CloseFlowerPath;
+    protected Path closeFlower2ShootClosePath;
     private Path shootClose2ParkPath;
     private Path shootClose2FarFlowerPath;
 
-    private Path garden2GardenRunupPath;
-    private Path gardenRunup2GardenPath;
+    protected Path garden2GardenRunupPath;
+    protected Path gardenRunup2GardenPath;
 
     // Far paths
     private Path shootFar2FarFlowerPath;
@@ -147,13 +147,13 @@ public class GeneralAuto extends CommandOpMode {
     // Timeout for shooting so we don't wait forever
     private static final long MAX_SHOOT_TIME = 5000;
 
-    private static final double INTAKE_POWER = 1;
+    protected static final double INTAKE_POWER = 1;
 
-    private static final long INTAKE_RUN_TIME = 2000; // running time for the intake after ending up at the spot
-    private static final long INTAKE_MAX_TIME = 4000; // maximum time spent doing intake - in case we end up bashing the perimeter
+    protected static final long INTAKE_RUN_TIME = 2000; // running time for the intake after ending up at the spot
+    protected static final long INTAKE_MAX_TIME = 4000; // maximum time spent doing intake - in case we end up bashing the perimeter
 
     // Max time to spend at the garden
-    private static final long GARDEN_INTAKE_MAX_TIME = 5000;
+    protected static final long GARDEN_INTAKE_MAX_TIME = 5000;
 
     // Estimated time to move servo to exit position so we can leave flower without getting tangled
     private static final long FLOWER_EXIT_DELAY = 200;
@@ -326,7 +326,7 @@ public class GeneralAuto extends CommandOpMode {
     }
 
     // Start the flywheel on the way to a shooting spot so we can shoot sooner
-    private Command spinUpFlywheel() {
+    protected Command spinUpFlywheel() {
         return new InstantCommand(() -> {
             if (flywheel != null) flywheel.run(RobotConstants.SHOOT_SPEED_CLOSE);
         }, flywheel);
@@ -335,7 +335,7 @@ public class GeneralAuto extends CommandOpMode {
     // The flower extractor can get stuck around the flower. If it's down, give it FLOWER_EXIT_DELAY
     // to be lifted slightly before driving away from the flower. Lift the extractor fully
     // FLOWER_LIFT_DELAY after we start driving away
-    private Command leaveFlower(Command driveAway) {
+    protected Command leaveFlower(Command driveAway) {
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         new SequentialCommandGroup(
@@ -360,7 +360,7 @@ public class GeneralAuto extends CommandOpMode {
         return flowerIntakeCycle(shootFar2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
-    private Command getShootCloseToCloseFlowerIntakeToShootCloseCommand() {
+    protected Command getShootCloseToCloseFlowerIntakeToShootCloseCommand() {
         return flowerIntakeCycle(shootClose2CloseFlowerPath, closeFlower2ShootClosePath);
     }
 
@@ -398,7 +398,7 @@ public class GeneralAuto extends CommandOpMode {
         );
     }
 
-    private Command closeFlowerCycle() {    // ends at shootPoseClose
+    protected Command closeFlowerCycle() {    // ends at shootPoseClose
         return new SequentialCommandGroup(
                 new ConditionalCommand(
                         getShootFarToCloseFlowerIntakeToShootCloseCommand(),
